@@ -372,6 +372,10 @@ TextureTransformUniforms(const ShaderProperties& props)
     {
         using TexUsageUnderlyingType = std::underlying_type_t<TexUsage>;
         int nTextures = std::popcount(static_cast<TexUsageUnderlyingType>(props.texUsage & TransformableTexturesMask));
+        // The cloud shadow texture comes after the transformable textures and
+        // has its own texture coordinate transform.
+        if (util::is_set(props.texUsage, TexUsage::CloudShadowTexture))
+            ++nTextures;
         if (nTextures > 0)
         {
             source = DeclareUniformArray("texCoordTransform", Shader_Vector4, static_cast<unsigned int>(nTextures));
@@ -1496,6 +1500,14 @@ R"glsl(
 
     if (props.hasCloudShadows())
     {
+        // Map the cloud shadows with the cloud texture's own coordinates. The
+        // sphere mesh passes the cloud texture after the surface textures, so
+        // its transform comes after theirs. Do not use diffTexCoord: it is not
+        // declared when the planet has no base texture.
+        std::string cloudTexCoord = props.hasTextureCoordTransform()
+            ? TexCoord2D(nTexCoords, true)
+            : TexCoord2D(0, false);
+
         for (unsigned int j = 0; j < props.nLights; j++)
         {
             if (props.hasCloudShadowForLight(j))
@@ -1504,7 +1516,7 @@ R"glsl(
 
                 // A cheap way to calculate cloud shadow texture coordinates that doesn't correctly account
                 // for sun angle.
-                source += "    " + CloudShadowTexCoord(j) + " = vec2(diffTexCoord.x + cloudShadowTexOffset, diffTexCoord.y);\n";
+                source += "    " + CloudShadowTexCoord(j) + " = " + cloudTexCoord + " + vec2(cloudShadowTexOffset, 0.0);\n";
 
                 // Disabled: there are too many problems with this approach,
                 // though it should theoretically work. The inverse trig
