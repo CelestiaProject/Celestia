@@ -127,6 +127,16 @@ public:
     unsigned int sampleCount() const { return static_cast<unsigned int>(m_samples.size()); }
 
 private:
+    struct RenderOptions;
+
+    void renderSegments(const Eigen::Affine3d& modelview,
+                        double nearZ,
+                        double farZ,
+                        const Eigen::Vector3d viewFrustumPlaneNormals[],
+                        double subdivisionThreshold,
+                        const Eigen::Vector4f& color,
+                        const RenderOptions& options) const;
+
     std::deque<CurvePlotSample>     m_samples;
     CurvePlotVertexBuffer          &m_vbuf;
     double                          m_duration      { 0.0 };
