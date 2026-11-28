@@ -1119,16 +1119,18 @@ PlanetarySystem::find(std::string_view _name, bool deepSearch, bool i18n) const
             return matchedBody;
     }
 
-    if (deepSearch)
+    // Localized names are not stored in the name index, so they have to be
+    // checked on the satellites themselves even when not doing a deep search.
+    if (deepSearch || i18n)
     {
         for (const auto& satellite : satellites)
         {
             Body* sat = satellite.get();
-            if (!UTF8StringCompare(sat->getName(false), _name))
+            if (deepSearch && !UTF8StringCompare(sat->getName(false), _name))
                 return sat;
             if (i18n && !UTF8StringCompare(sat->getName(true), _name))
                 return sat;
-            if (sat->getSatellites())
+            if (deepSearch && sat->getSatellites())
             {
                 Body* body = sat->getSatellites()->find(_name, deepSearch, i18n);
                 if (body)
