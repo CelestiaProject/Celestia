@@ -16,6 +16,7 @@
 
 #include <cassert>
 #include <cmath>
+#include <iterator>
 #include <string>
 
 #include <Eigen/Core>
@@ -123,27 +124,30 @@ SelectionPopup::SelectionPopup(const Selection& sel,
         // Add some text items giving additional information about
         // the star.
         double distance = astro::kilometersToLightYears(v.norm());
-        std::string buff;
+        fmt::basic_memory_buffer<char, 256> buf;
 
         setlocale(LC_NUMERIC, "");
 
         if (std::abs(distance) >= astro::AUtoLightYears(1000.0f))
-            buff = fmt::format(fmt::runtime(_("{:.3f} ly")), distance);
+            fmt::format_to(std::back_inserter(buf), fmt::runtime(_("{:.3f} ly")), distance);
         else if (std::abs(distance) >= astro::kilometersToLightYears(10000000.0))
-            buff = fmt::format(fmt::runtime(_("{:.3f} au")), astro::lightYearsToAU(distance));
+            fmt::format_to(std::back_inserter(buf), fmt::runtime(_("{:.3f} au")), astro::lightYearsToAU(distance));
         else if (std::abs(distance) > astro::kilometersToLightYears(1.0f))
-            buff = fmt::format(fmt::runtime(_("{:.3f} km")), astro::lightYearsToKilometers(distance));
+            fmt::format_to(std::back_inserter(buf), fmt::runtime(_("{:.3f} km")), astro::lightYearsToKilometers(distance));
         else
-            buff = fmt::format(fmt::runtime(_("{:.3f} m")), astro::lightYearsToKilometers(distance) * 1000.0f);
+            fmt::format_to(std::back_inserter(buf), fmt::runtime(_("{:.3f} m")), astro::lightYearsToKilometers(distance) * 1000.0f);
 
-        addAction(italicTextItem(_("Distance: ") + QString::fromStdString(buff)));
+        addAction(italicTextItem(_("Distance: ") + QString::fromUtf8(buf.data(), buf.size())));
 
-        buff = fmt::format("{:.2f} ({:.2f})",
-                           sel.star()->getAbsoluteMagnitude(),
-                           sel.star()->getApparentMagnitude((float) distance));
-        addAction(italicTextItem(_("Abs (app) mag: ") + QString::fromStdString(buff)));
+        buf.clear();
+        fmt::format_to(std::back_inserter(buf), "{:.2f} ({:.2f})",
+                       sel.star()->getAbsoluteMagnitude(),
+                       sel.star()->getApparentMagnitude(static_cast<float>(distance)));
+        addAction(italicTextItem(_("Abs (app) mag: ") + QString::fromUtf8(buf.data(), buf.size())));
 
-        addAction(italicTextItem(_("Class: ") + QString::fromStdString(sel.star()->getSpectralType())));
+        buf.clear();
+        fmt::format_to(std::back_inserter(buf), "{:d}", sel.star()->getSpectralType());
+        addAction(italicTextItem(_("Class: ") + QString::fromUtf8(buf.data(), buf.size())));
 
         setlocale(LC_NUMERIC, "C");
     }

@@ -946,9 +946,9 @@ msgid "Black hole"
 msgstr "Svart hull"
 
 #: ../src/celestia/hud.cpp:455
-#, fuzzy, c-format
-msgid "Class: %s\n"
-msgstr "Klasse: "
+#, fuzzy, c++-format
+msgid "Class: {:d}\n"
+msgstr "Klasse: {:d}\n"
 
 #: ../src/celestia/hud.cpp:458
 #, fuzzy, c++-format

@@ -12,6 +12,7 @@
 
 #pragma once
 
+#include <QValidator>
 #include <QWidget>
 
 class QCheckBox;
@@ -21,6 +22,7 @@ class QLabel;
 class QLineEdit;
 class QPoint;
 class QRadioButton;
+class QString;
 class QTreeView;
 
 class CelestiaCore;
@@ -31,6 +33,15 @@ namespace celestia::qt
 
 class ColorSwatchWidget;
 class InfoPanel;
+
+class SpectralTypeFilterValidator : public QValidator
+{
+    Q_OBJECT
+
+public:
+    using QValidator::QValidator;
+    State validate(QString& input, int& pos) const override;
+};
 
 class StarBrowser : public QWidget
 {

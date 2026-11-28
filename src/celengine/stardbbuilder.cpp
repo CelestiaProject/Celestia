@@ -293,11 +293,11 @@ checkSpectralType(const StarDatabaseBuilder::StcHeader& header,
     {
         if (spectralType != nullptr)
             stcWarn(header, _("ignoring SpectralType on Barycenter"));
-        newDetails = StarDetails::GetBarycenterDetails();
+        newDetails = StarDetails::GetStarDetails(engine::StellarClass(engine::SpectralClass::Barycenter));
     }
     else if (spectralType != nullptr)
     {
-        newDetails = StarDetails::GetStarDetails(StellarClass::parse(*spectralType));
+        newDetails = StarDetails::GetStarDetails(engine::StellarClass::parse(*spectralType));
         if (newDetails == nullptr)
         {
             stcError(header, _("invalid SpectralType"));
@@ -638,8 +638,8 @@ StarDatabaseBuilder::loadBinary(std::istream& in)
         {
             const auto& record = (*buffer)[i];
             boost::intrusive_ptr<StarDetails> details = nullptr;
-            if (StellarClass sc; sc.unpackV1(record.spectralType))
-                details = StarDetails::GetStarDetails(sc);
+            if (auto sc = engine::StellarClass::unpackV1(record.spectralType); sc.has_value())
+                details = StarDetails::GetStarDetails(*sc);
 
             if (!details)
             {

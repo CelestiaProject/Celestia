@@ -933,9 +933,9 @@ msgid "Black hole"
 msgstr "Чорная дзірка"
 
 #: ../src/celestia/hud.cpp:455
-#, c-format
-msgid "Class: %s\n"
-msgstr "Кляса: %s\n"
+#, c++-format
+msgid "Class: {:d}\n"
+msgstr "Кляса: {:d}\n"
 
 #: ../src/celestia/hud.cpp:458
 #, c++-format

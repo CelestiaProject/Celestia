@@ -16,6 +16,7 @@ set(CELUTIL_SOURCES
   filetype.cpp
   filetype.h
   flag.h
+  fmtutil.h
   formatnum.cpp
   formatnum.h
   fsutils.cpp

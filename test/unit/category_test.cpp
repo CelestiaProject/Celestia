@@ -167,7 +167,8 @@ TEST_CASE("Objects in categories")
     auto categoryId = manager.create("foo", UserCategoryId::Invalid, {});
     REQUIRE(categoryId != UserCategoryId::Invalid);
 
-    Star star(12345, StarDetails::GetBarycenterDetails());
+    using celestia::engine::StellarClass, celestia::engine::SpectralClass;
+    Star star(12345, StarDetails::GetStarDetails(StellarClass(SpectralClass::Barycenter)));
     Selection sel{&star};
 
     REQUIRE(manager.addObject(sel, categoryId));

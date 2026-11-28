@@ -11,7 +11,6 @@
 
 #pragma once
 
-#include <cassert>
 #include <concepts>
 #include <iterator>
 #include <string_view>
@@ -19,6 +18,7 @@
 #include <fmt/format.h>
 
 #include <celutil/flag.h>
+#include <celutil/fmtutil.h>
 
 namespace celestia::util
 {
@@ -109,20 +109,11 @@ FormattedFloat<T>::format(fmt::format_context& ctx) const
 template<typename T>
 struct fmt::formatter<celestia::util::FormattedFloat<T>>
 {
-    constexpr auto parse(const format_parse_context& ctx) const
+    constexpr auto parse(auto& ctx) const
     {
         auto it = ctx.begin();
         if (it != ctx.end() && *it != '}')
-        {
-#if FMT_VERSION >= 110000
-            report_error("invalid format");
-#elif FMT_VERSION >= 100100
-            throw_format_error("invalid format");
-#else
-            assert(0);
-            return ctx.end();
-#endif
-        }
+            celestia::util::fmtParseError(ctx, "invalid format");
 
         return it;
     }

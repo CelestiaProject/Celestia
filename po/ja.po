@@ -933,8 +933,8 @@ msgstr "ブラックホール"
 
 #: ../src/celestia/hud.cpp:455
 #, c-format
-msgid "Class: %s\n"
-msgstr "スペクトル型: %s\n"
+msgid "Class: {:d}\n"
+msgstr "スペクトル型: {:d}\n"
 
 #: ../src/celestia/hud.cpp:458
 #, fuzzy, c++-format

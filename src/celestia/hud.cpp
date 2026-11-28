@@ -446,19 +446,7 @@ displayStarInfo(const util::NumberFormatter& formatter,
                       star.getAbsoluteMagnitude(),
                       star.getApparentMagnitude(float(distance)));
 
-        const char* star_class;
-        switch (star.getSpectralType()[0])
-        {
-        case 'Q':
-            star_class = _("Neutron star");
-            break;
-        case 'X':
-            star_class = _("Black hole");
-            break;
-        default:
-            star_class = star.getSpectralType();
-        }
-        overlay.printf(_("Class: %s\n"), star_class);
+        overlay.print(fmt::runtime(_("Class: {:d}\n")), star.getSpectralType());
 
         if (star.getBolometricLuminosity() > 1.0e-10f)
             overlay.print(loc, fmt::runtime(_("Luminosity: {}× Sun\n")),

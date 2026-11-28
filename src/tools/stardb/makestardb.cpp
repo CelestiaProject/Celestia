@@ -29,6 +29,7 @@
 using namespace std::string_view_literals;
 
 namespace astro = celestia::astro;
+namespace engine = celestia::engine;
 namespace util = celestia::util;
 
 namespace
@@ -206,7 +207,7 @@ WriteStarDatabase(std::istream& in, std::ostream& out, bool sphericalCoords)
 
         scString.clear();
         in >> scString;
-        record.stellarClass = StellarClass::parse(scString).packV1();
+        record.stellarClass = engine::StellarClass::parse(scString).packV1();
 
         if (!out.write(reinterpret_cast<const char*>(&record), sizeof(record)))
         {

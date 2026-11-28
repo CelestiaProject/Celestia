@@ -25,6 +25,7 @@
 #include <string_view>
 
 #include <Eigen/Core>
+#include <fmt/ostream.h>
 
 #include <celastro/astro.h>
 #include <celengine/stellarclass.h>
@@ -33,6 +34,7 @@
 using namespace std::string_view_literals;
 
 namespace astro = celestia::astro;
+namespace engine = celestia::engine;
 namespace util = celestia::util;
 
 namespace
@@ -60,86 +62,11 @@ Usage()
 void
 printStellarClass(std::uint16_t sc, std::ostream& out)
 {
-    switch (static_cast<StellarClass::StarType>(sc >> 12))
-    {
-    case StellarClass::NormalStar:
-        {
-            unsigned int spectralClass = (sc >> 8 & 0xf);
-            unsigned int spectralSubclass = (sc >> 4 & 0xf);
-            unsigned int luminosityClass = (sc & 0xf);
-            if (spectralClass == '?')
-            {
-                out << '?';
-                return;
-            }
-
-            constexpr auto spectralTypes = "OBAFGKMRSNWW?LTC"sv;
-            out << spectralTypes[spectralClass];
-            if (spectralClass == 10)
-                out << 'C';
-            else if (spectralClass == 11)
-                out << 'N';
-
-            if (spectralSubclass < 10)
-                out << spectralSubclass;
-
-            switch (luminosityClass)
-            {
-                case StellarClass::Lum_Ia0:
-                    out << "Ia-0";
-                    break;
-                case StellarClass::Lum_Ia:
-                    out << "Ia";
-                    break;
-                case StellarClass::Lum_Ib:
-                    out << "Ib";
-                    break;
-                case StellarClass::Lum_II:
-                    out << "II";
-                    break;
-                case StellarClass::Lum_III:
-                    out << "III";
-                    break;
-                case StellarClass::Lum_IV:
-                    out << "IV";
-                    break;
-                case StellarClass::Lum_V:
-                    out << 'V';
-                    break;
-                case StellarClass::Lum_VI:
-                    out << "VI";
-                    break;
-            }
-        }
-        break;
-
-    case StellarClass::WhiteDwarf:
-        {
-            unsigned int spectralClass = (sc >> 8 & 0xf);
-            unsigned int spectralSubclass = (sc >> 4 & 0xf);
-            out << 'D';
-
-            constexpr auto wdTypes = "ABCOQZ?X"sv;
-            if (spectralClass < wdTypes.size() && spectralClass != 6)
-                out << wdTypes[spectralClass];
-
-            if (spectralSubclass < 10)
-                out << spectralSubclass;
-        }
-        break;
-
-    case StellarClass::NeutronStar:
-        out << 'Q';
-        break;
-
-    case StellarClass::BlackHole:
-        out << 'X';
-        break;
-
-    default:
+    auto stellarClass = engine::StellarClass::unpackV1(sc);
+    if (stellarClass.has_value())
+        fmt::print(out, "{}", *stellarClass);
+    else
         out << '?';
-        break;
-    }
 }
 
 bool

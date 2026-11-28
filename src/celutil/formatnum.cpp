@@ -19,6 +19,7 @@
 #include <celcompat/charconv.h>
 #include "utf8.h"
 
+#include <celutil/fmtutil.h>
 #include <celutil/includeicu.h>
 #include <celutil/uniquedel.h>
 
@@ -50,20 +51,11 @@ ExtendedSubstring::ExtendedSubstring(std::string_view _source,
 template<>
 struct fmt::formatter<ExtendedSubstring>
 {
-    constexpr auto parse(const format_parse_context& ctx) const
+    constexpr auto parse(auto& ctx) const
     {
         auto it = ctx.begin();
         if (it != ctx.end() && *it != '}')
-        {
-#if FMT_VERSION >= 110000
-            report_error("invalid format");
-#elif FMT_VERSION >= 100100
-            throw_format_error("invalid format");
-#else
-            assert(0);
-            return ctx.end();
-#endif
-        }
+            celestia::util::fmtParseError(ctx, "invalid format");
 
         return it;
     }

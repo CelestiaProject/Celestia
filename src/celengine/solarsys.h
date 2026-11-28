@@ -9,7 +9,6 @@
 
 #pragma once
 
-#include <cstdint>
 #include <filesystem>
 #include <iosfwd>
 #include <memory>

@@ -936,9 +936,9 @@ msgid "Black hole"
 msgstr "Kara delik"
 
 #: ../src/celestia/hud.cpp:455
-#, c-format
-msgid "Class: %s\n"
-msgstr "Sınıf: %s\n"
+#, c++-format
+msgid "Class: {:d}\n"
+msgstr "Sınıf: {:d}\n"
 
 #: ../src/celestia/hud.cpp:458
 #, fuzzy, c++-format
