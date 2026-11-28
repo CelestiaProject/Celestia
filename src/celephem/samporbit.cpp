@@ -102,6 +102,38 @@ cubicInterpolateVelocity(const InterpolationParameters& params)
 //static const double MaxSampleInterval = 50.0;
 //static const double SampleThresholdAngle = 2.0;
 
+// Pass the samples of a linearly interpolated trajectory to proc. The plot
+// joins the samples with cubic Hermite segments, which are straight lines only
+// when the velocities at both ends follow the segment. So each sample is passed
+// with the velocity of the segment arriving at it, and passed again with the
+// velocity of the segment leaving it when the two differ.
+template<typename F>
+void
+sampleLinear(std::span<const double> sampleTimes, F getPosition, OrbitSampleProc& proc)
+{
+    auto nSamples = static_cast<std::uint32_t>(sampleTimes.size());
+    if (nSamples == 1)
+    {
+        proc.sample(sampleTimes.front(), getPosition(0), Eigen::Vector3d::Zero());
+        return;
+    }
+
+    auto segmentVelocity = [&](std::uint32_t n) -> Eigen::Vector3d
+    {
+        return (getPosition(n) - getPosition(n - 1)) / (sampleTimes[n] - sampleTimes[n - 1]);
+    };
+
+    for (std::uint32_t i = 0; i < nSamples; ++i)
+    {
+        Eigen::Vector3d p = getPosition(i);
+        Eigen::Vector3d velocityIn = segmentVelocity(std::max(i, std::uint32_t(1)));
+        Eigen::Vector3d velocityOut = segmentVelocity(std::min(i + 1, nSamples - 1));
+        proc.sample(sampleTimes[i], p, velocityIn);
+        if (velocityOut != velocityIn)
+            proc.sample(sampleTimes[i], p, velocityOut);
+    }
+}
+
 template<typename T>
 using SampleXYZ = Eigen::Matrix<T, 3, 1>;
 
@@ -309,6 +341,14 @@ template<typename T>
 void SampledOrbit<T>::sample(double /* startTime */, double /* endTime */,
                              OrbitSampleProc& proc) const
 {
+    if (interpolation == TrajectoryInterpolation::Linear)
+    {
+        sampleLinear(sampleTimes,
+                     [this](std::uint32_t i) { return positions[i].template cast<double>().eval(); },
+                     proc);
+        return;
+    }
+
     for (std::uint32_t i = 0; i < sampleTimes.size(); ++i)
     {
         Eigen::Vector3d v;
@@ -514,6 +554,15 @@ void
 SampledOrbitXYZV<T>::sample(double /* startTime */, double /* endTime */,
                             OrbitSampleProc& proc) const
 {
+    // The stored velocities only shape cubic interpolation
+    if (interpolation == TrajectoryInterpolation::Linear)
+    {
+        sampleLinear(sampleTimes,
+                     [this](std::uint32_t i) { return posvels[i].position.template cast<double>().eval(); },
+                     proc);
+        return;
+    }
+
     for (std::uint32_t i = 0; i < sampleTimes.size(); ++i)
     {
         proc.sample(sampleTimes[i],

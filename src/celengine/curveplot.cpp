@@ -334,6 +334,22 @@ CurvePlot::addSample(const CurvePlotSample& sample)
 {
     bool addToBack = false;
 
+    // A sample repeated at the time of the last (or first) sample marks a corner,
+    // such as the vertices of a linearly interpolated trajectory: the curve
+    // arrives at the point with the velocity of the first sample and leaves it
+    // with the velocity of the second. Samples are added in time order when
+    // appending and in reverse time order when prepending.
+    if (!m_samples.empty() && sample.t == m_samples.back().t)
+    {
+        m_samples.back().velocity = sample.velocity;
+        return;
+    }
+    if (!m_samples.empty() && sample.t == m_samples.front().t)
+    {
+        m_samples.front().velocityIn = sample.velocity;
+        return;
+    }
+
     if (m_samples.empty() || sample.t > m_samples.back().t)
     {
         addToBack = true;
@@ -365,7 +381,7 @@ CurvePlot::addSample(const CurvePlotSample& sample)
                 zeroExtend(lastSample.position),
                 zeroExtend(sample.position),
                 zeroExtend(lastSample.velocity * dt),
-                zeroExtend(sample.velocity * dt));
+                zeroExtend(sample.velocityIn * dt));
             Eigen::Vector4d extents = coeff.cwiseAbs() * Eigen::Vector4d(0.0, 1.0, 1.0, 1.0);
             m_samples[m_samples.size() - 1].boundingRadius = extents.norm();
         }
@@ -377,7 +393,7 @@ CurvePlot::addSample(const CurvePlotSample& sample)
                 zeroExtend(sample.position),
                 zeroExtend(nextSample.position),
                 zeroExtend(sample.velocity * dt),
-                zeroExtend(nextSample.velocity * dt));
+                zeroExtend(nextSample.velocityIn * dt));
             Eigen::Vector4d extents = coeff.cwiseAbs() * Eigen::Vector4d(0.0, 1.0, 1.0, 1.0);
             m_samples[1].boundingRadius = extents.norm();
         }
@@ -454,7 +470,7 @@ CurvePlot::render(const Eigen::Affine3d& modelview,
     {
         // Transform the points into camera space.
         const Eigen::Vector3d& p1_ = m_samples[i].position;
-        const Eigen::Vector3d& v1_ = m_samples[i].velocity;
+        const Eigen::Vector3d& v1_ = m_samples[i].velocityIn;
         Eigen::Vector4d p1 = modelview * Eigen::Vector4d(p1_.x(), p1_.y(), p1_.z(), 1.0);
         Eigen::Vector4d v1 = modelview * Eigen::Vector4d(v1_.x(), v1_.y(), v1_.z(), 0.0);
 
@@ -524,8 +540,11 @@ CurvePlot::render(const Eigen::Affine3d& modelview,
             }
         }
 
+        // The next segment leaves this sample with its outgoing velocity, which
+        // differs from the incoming one at the corners of linear trajectories.
+        const Eigen::Vector3d& vOut_ = m_samples[i].velocity;
         p0 = p1;
-        v0 = v1;
+        v0 = modelview * Eigen::Vector4d(vOut_.x(), vOut_.y(), vOut_.z(), 0.0);
     }
 
     if (!restartCurve)
@@ -590,7 +609,7 @@ CurvePlot::render(const Eigen::Affine3d& modelview,
     {
         // Transform the points into camera space.
         const Eigen::Vector3d& p1_ = m_samples[i].position;
-        const Eigen::Vector3d& v1_ = m_samples[i].velocity;
+        const Eigen::Vector3d& v1_ = m_samples[i].velocityIn;
         Eigen::Vector4d p1 = modelview * Eigen::Vector4d(p1_.x(), p1_.y(), p1_.z(), 1.0);
         Eigen::Vector4d v1 = modelview * Eigen::Vector4d(v1_.x(), v1_.y(), v1_.z(), 0.0);
 
@@ -681,8 +700,11 @@ CurvePlot::render(const Eigen::Affine3d& modelview,
             }
         }
 
+        // The next segment leaves this sample with its outgoing velocity, which
+        // differs from the incoming one at the corners of linear trajectories.
+        const Eigen::Vector3d& vOut_ = m_samples[i].velocity;
         p0 = p1;
-        v0 = v1;
+        v0 = modelview * Eigen::Vector4d(vOut_.x(), vOut_.y(), vOut_.z(), 0.0);
     }
 
     if (!restartCurve)
@@ -760,7 +782,7 @@ CurvePlot::renderFaded(const Eigen::Affine3d& modelview,
     {
         // Transform the points into camera space.
         const Eigen::Vector3d& p1_ = m_samples[i].position;
-        const Eigen::Vector3d& v1_ = m_samples[i].velocity;
+        const Eigen::Vector3d& v1_ = m_samples[i].velocityIn;
         Eigen::Vector4d p1 = modelview * Eigen::Vector4d(p1_.x(), p1_.y(), p1_.z(), 1.0);
         Eigen::Vector4d v1 = modelview * Eigen::Vector4d(v1_.x(), v1_.y(), v1_.z(), 0.0);
         double opacity1 = (m_samples[i].t - fadeStartTime) * fadeRate;
@@ -857,8 +879,11 @@ CurvePlot::renderFaded(const Eigen::Affine3d& modelview,
             }
         }
 
+        // The next segment leaves this sample with its outgoing velocity, which
+        // differs from the incoming one at the corners of linear trajectories.
+        const Eigen::Vector3d& vOut_ = m_samples[i].velocity;
         p0 = p1;
-        v0 = v1;
+        v0 = modelview * Eigen::Vector4d(vOut_.x(), vOut_.y(), vOut_.z(), 0.0);
         opacity0 = opacity1;
     }
 

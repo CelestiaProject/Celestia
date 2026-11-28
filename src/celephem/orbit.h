@@ -133,6 +133,9 @@ class OrbitSampleProc
 public:
     virtual ~OrbitSampleProc() = default;
 
+    // Samples are passed in time order. A sample may be repeated at the same
+    // time and position with a different velocity to mark a corner: the first
+    // velocity is the one arriving at the point, the second the one leaving it.
     virtual void sample(double t, const Eigen::Vector3d& position, const Eigen::Vector3d& velocity) = 0;
 };
 

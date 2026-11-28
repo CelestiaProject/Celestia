@@ -27,6 +27,7 @@ public:
         samp.t = t;
         samp.position = position;
         samp.velocity = velocity;
+        samp.velocityIn = velocity;
         samples.push_back(samp);
     }
 

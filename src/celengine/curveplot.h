@@ -65,7 +65,10 @@ class CurvePlotSample
 public:
     Eigen::Vector3d position;
     double t;
+    // Velocity leaving the sample
     Eigen::Vector3d velocity;
+    // Velocity arriving at the sample; it differs from velocity only at corners
+    Eigen::Vector3d velocityIn;
     double boundingRadius { 0.0 };
 };
 
