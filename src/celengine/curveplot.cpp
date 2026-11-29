@@ -112,6 +112,36 @@ cubicHermiteCoefficients(const Eigen::Vector4d& p0,
     return coeff;
 }
 
+// Find the sample at which drawing the interval between startTime and endTime
+// starts: the last sample with time <= startTime, or the first sample. Return
+// false if the interval doesn't overlap the curve.
+bool
+findStartSample(const std::deque<CurvePlotSample>& samples,
+                double startTime,
+                double endTime,
+                unsigned int& startSample)
+{
+    if (samples.empty() || endTime <= samples.front().t || startTime >= samples.back().t)
+        return false;
+
+    // Linear search for the first sample
+    startSample = 0;
+    while (startSample < samples.size() - 1 && startTime > samples[startSample].t)
+        startSample++;
+
+    // Start at the first sample with time <= startTime
+    if (startSample > 0)
+        startSample--;
+
+    return true;
+}
+
+float
+sampleOpacity(const CurvePlotSample& sample, bool faded, double fadeStartTime, double fadeRate)
+{
+    return faded ? static_cast<float>(std::clamp((sample.t - fadeStartTime) * fadeRate, 0.0, 1.0)) : 1.0f;
+}
+
 const Eigen::Matrix4f ModelViewMatrix(Eigen::Matrix4f::Identity());
 
 class HighPrec_RenderContext
@@ -242,6 +272,39 @@ public:
         }
 
         return restartCurve;
+    }
+
+    // Draw the part of a cubic segment between t0 and t1, faded if requested.
+    // Return the GL restart status.
+    bool renderSegment(bool restartCurve,
+                       const Eigen::Matrix4d& coeff,
+                       double t0, double t1,
+                       const Eigen::Vector4f& color,
+                       bool faded, double fadeStart, double fadeRate,
+                       double curveBoundingRadius) const
+    {
+        if (faded)
+            return renderCubicFaded(restartCurve, coeff, t0, t1, color, fadeStart, fadeRate, curveBoundingRadius, 1);
+        return renderCubic(restartCurve, coeff, t0, t1, curveBoundingRadius, 1);
+    }
+
+    // Draw a straight line from p0 to p1. Return the GL restart status.
+    bool renderLine(bool restartCurve,
+                    const Eigen::Vector4d& p0, float opacity0,
+                    const Eigen::Vector4d& p1, float opacity1) const
+    {
+        if (restartCurve)
+            m_vbuf.vertex(p0, opacity0);
+        m_vbuf.vertex(p1, opacity1);
+        return false;
+    }
+
+    // End the current primitive sequence, if any. Return the GL restart status.
+    bool endCurve(bool restartCurve) const
+    {
+        if (!restartCurve)
+            m_vbuf.end();
+        return true;
     }
 
 private:
@@ -554,31 +617,16 @@ CurvePlot::renderSegments(const Eigen::Affine3d& modelview,
     bool restartCurve = true;
 
     unsigned int startSample = 0;
-    if (options.clipToRange)
-    {
-        if (m_samples.empty() || options.endTime <= m_samples.front().t || options.startTime >= m_samples.back().t)
-            return;
-
-        // Linear search for the first sample
-        while (startSample < m_samples.size() - 1 && options.startTime > m_samples[startSample].t)
-            startSample++;
-
-        // Start at the first sample with time <= startTime
-        if (startSample > 0)
-            startSample--;
-    }
+    if (options.clipToRange && !findStartSample(m_samples, options.startTime, options.endTime, startSample))
+        return;
 
     double fadeRate = options.faded ? 1.0 / (options.fadeEndTime - options.fadeStartTime) : 0.0;
-    auto sampleOpacity = [&](const CurvePlotSample& sample)
-    {
-        return options.faded ? std::clamp((sample.t - options.fadeStartTime) * fadeRate, 0.0, 1.0) : 1.0;
-    };
 
     const Eigen::Vector3d& p0_ = m_samples[startSample].position;
     const Eigen::Vector3d& v0_ = m_samples[startSample].velocity;
     Eigen::Vector4d p0 = modelview * Eigen::Vector4d(p0_.x(), p0_.y(), p0_.z(), 1.0);
     Eigen::Vector4d v0 = modelview * Eigen::Vector4d(v0_.x(), v0_.y(), v0_.z(), 0.0);
-    double opacity0 = sampleOpacity(m_samples[startSample]);
+    float opacity0 = sampleOpacity(m_samples[startSample], options.faded, options.fadeStartTime, fadeRate);
 
     HighPrec_Frustum viewFrustum(nearZ, farZ, viewFrustumPlaneNormals);
     HighPrec_RenderContext rc(m_vbuf, viewFrustum, subdivisionThreshold);
@@ -596,12 +644,9 @@ CurvePlot::renderSegments(const Eigen::Affine3d& modelview,
         const Eigen::Vector3d& v1_ = m_samples[i].velocityIn;
         Eigen::Vector4d p1 = modelview * Eigen::Vector4d(p1_.x(), p1_.y(), p1_.z(), 1.0);
         Eigen::Vector4d v1 = modelview * Eigen::Vector4d(v1_.x(), v1_.y(), v1_.z(), 0.0);
-        double opacity1 = sampleOpacity(m_samples[i]);
+        float opacity1 = sampleOpacity(m_samples[i], options.faded, options.fadeStartTime, fadeRate);
 
-        if (options.clipToRange && options.endTime <= m_samples[i].t)
-        {
-            lastSegment = true;
-        }
+        lastSegment = options.clipToRange && options.endTime <= m_samples[i].t;
 
         // O(t) is an approximating function for this segment of
         // the orbit, with 0 <= t <= 1
@@ -624,52 +669,9 @@ CurvePlot::renderSegments(const Eigen::Affine3d& modelview,
         // prevents clipping precision problems that occur when a
         // very long line is rendered with a relatively small view
         // volume.
-        if (curveBoundingRadius >= subdivisionThreshold * minDistance || lastSegment || firstSegment)
-        {
-            // Skip rendering this section if it lies outside the view
-            // frustum.
-            if (viewFrustum.cullSphere(p0, curveBoundingRadius))
-            {
-                if (!restartCurve)
-                {
-                    m_vbuf.end();
-                    restartCurve = true;
-                }
-            }
-            else
-            {
-                double dt = m_samples[i].t - m_samples[i - 1].t;
-                double t0 = 0.0;
-                double t1 = 1.0;
+        bool subdivide = curveBoundingRadius >= subdivisionThreshold * minDistance || lastSegment || firstSegment;
 
-                if (firstSegment)
-                {
-                    t0 = (options.startTime - m_samples[i - 1].t) / dt;
-                    t0 = std::clamp(t0, 0.0, 1.0);
-                    firstSegment = false;
-                }
-
-                if (lastSegment)
-                {
-                    t1 = (options.endTime - m_samples[i - 1].t) / dt;
-                }
-
-                Eigen::Matrix4d coeff = cubicHermiteCoefficients(p0, p1, v0 * dt, v1 * dt);
-                if (options.faded)
-                {
-                    restartCurve = rc.renderCubicFaded(restartCurve, coeff,
-                                                       t0, t1,
-                                                       color,
-                                                       (options.fadeStartTime - m_samples[i - 1].t) / dt, fadeRate * dt,
-                                                       curveBoundingRadius, 1);
-                }
-                else
-                {
-                    restartCurve = rc.renderCubic(restartCurve, coeff, t0, t1, curveBoundingRadius, 1);
-                }
-            }
-        }
-        else
+        if (!subdivide)
         {
             // Apparent size of curve is small enough that we can approximate
             // it as a line.
@@ -678,22 +680,36 @@ CurvePlot::renderSegments(const Eigen::Affine3d& modelview,
             // apparent clipping precision limitations can cause a GPU to draw lines
             // that lie completely beyond the far plane.
             if (p0.z() + curveBoundingRadius < farZ)
-            {
-                if (!restartCurve)
-                {
-                    m_vbuf.end();
-                    restartCurve = true;
-                }
-            }
+                restartCurve = rc.endCurve(restartCurve);
             else
+                restartCurve = rc.renderLine(restartCurve, p0, opacity0, p1, opacity1);
+        }
+        else if (viewFrustum.cullSphere(p0, curveBoundingRadius))
+        {
+            // Skip rendering this section if it lies outside the view
+            // frustum.
+            restartCurve = rc.endCurve(restartCurve);
+        }
+        else
+        {
+            double tPrev = m_samples[i - 1].t;
+            double dt = m_samples[i].t - tPrev;
+            double t0 = 0.0;
+            double t1 = 1.0;
+
+            if (firstSegment)
             {
-                if (restartCurve)
-                {
-                    m_vbuf.vertex(p0, static_cast<float>(opacity0));
-                    restartCurve = false;
-                }
-                m_vbuf.vertex(p1, static_cast<float>(opacity1));
+                t0 = std::clamp((options.startTime - tPrev) / dt, 0.0, 1.0);
+                firstSegment = false;
             }
+
+            if (lastSegment)
+                t1 = (options.endTime - tPrev) / dt;
+
+            Eigen::Matrix4d coeff = cubicHermiteCoefficients(p0, p1, v0 * dt, v1 * dt);
+            restartCurve = rc.renderSegment(restartCurve, coeff, t0, t1, color,
+                                            options.faded, (options.fadeStartTime - tPrev) / dt, fadeRate * dt,
+                                            curveBoundingRadius);
         }
 
         // The next segment leaves this sample with its outgoing velocity, which
