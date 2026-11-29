@@ -144,6 +144,15 @@ sampleOpacity(const CurvePlotSample& sample, bool faded, double fadeStartTime, d
 
 const Eigen::Matrix4f ModelViewMatrix(Eigen::Matrix4f::Identity());
 
+// Fade of one segment, in terms of the segment's curve parameter: full
+// opacity at start, decreasing by rate per unit of the parameter.
+struct SegmentFade
+{
+    bool faded;
+    double start;
+    double rate;
+};
+
 class HighPrec_RenderContext
 {
 public:
@@ -280,11 +289,11 @@ public:
                        const Eigen::Matrix4d& coeff,
                        double t0, double t1,
                        const Eigen::Vector4f& color,
-                       bool faded, double fadeStart, double fadeRate,
+                       const SegmentFade& fade,
                        double curveBoundingRadius) const
     {
-        if (faded)
-            return renderCubicFaded(restartCurve, coeff, t0, t1, color, fadeStart, fadeRate, curveBoundingRadius, 1);
+        if (fade.faded)
+            return renderCubicFaded(restartCurve, coeff, t0, t1, color, fade.start, fade.rate, curveBoundingRadius, 1);
         return renderCubic(restartCurve, coeff, t0, t1, curveBoundingRadius, 1);
     }
 
@@ -669,9 +678,8 @@ CurvePlot::renderSegments(const Eigen::Affine3d& modelview,
         // prevents clipping precision problems that occur when a
         // very long line is rendered with a relatively small view
         // volume.
-        bool subdivide = curveBoundingRadius >= subdivisionThreshold * minDistance || lastSegment || firstSegment;
-
-        if (!subdivide)
+        if (bool subdivide = curveBoundingRadius >= subdivisionThreshold * minDistance || lastSegment || firstSegment;
+            !subdivide)
         {
             // Apparent size of curve is small enough that we can approximate
             // it as a line.
@@ -707,9 +715,8 @@ CurvePlot::renderSegments(const Eigen::Affine3d& modelview,
                 t1 = (options.endTime - tPrev) / dt;
 
             Eigen::Matrix4d coeff = cubicHermiteCoefficients(p0, p1, v0 * dt, v1 * dt);
-            restartCurve = rc.renderSegment(restartCurve, coeff, t0, t1, color,
-                                            options.faded, (options.fadeStartTime - tPrev) / dt, fadeRate * dt,
-                                            curveBoundingRadius);
+            SegmentFade fade{ options.faded, (options.fadeStartTime - tPrev) / dt, fadeRate * dt };
+            restartCurve = rc.renderSegment(restartCurve, coeff, t0, t1, color, fade, curveBoundingRadius);
         }
 
         // The next segment leaves this sample with its outgoing velocity, which
