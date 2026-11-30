@@ -301,7 +301,7 @@ StellarClass::parseSubclass(std::string_view& st, bool allowDecimal)
         return result;
 
     // we allow a single digit decimal subclass to be present
-    if (st[0] == '.' && (st[0] >= '0' && st[0] <= '9'))
+    if (st[0] == '.' && (st[1] >= '0' && st[1] <= '9'))
         st.remove_prefix(2);
 
     return result;
@@ -401,11 +401,11 @@ StellarClass::parseLuminosityClass(std::string_view& st, bool allowCompatibility
     }
 }
 
-// The following code implements a state machine for parsing spectral
-// types.  It is a very forgiving parser, returning unknown for any of the
-// spectral type fields it can't find, and silently ignoring any extra
-// characters in the spectral type.  The parser is written this way because
-// the spectral type strings from the Hipparcos catalog are quite irregular.
+// The following code implements a parser for spectral types. It is a very
+// forgiving parser, returning unknown for any of the spectral type fields
+// it can't find, and silently ignoring any extra characters in the spectral
+// type.  The parser is written this way because the spectral type strings
+// from the Hipparcos catalog are quite irregular.
 StellarClass
 StellarClass::parse(std::string_view st)
 {
@@ -419,7 +419,7 @@ StellarClass::parse(std::string_view st)
 
     auto subClass = parseSubclass(st, true);
     if (luminosityClass != LuminosityClass::Unknown)
-        return StellarClass(spectralClass, subClass);
+        return StellarClass(spectralClass, subClass, luminosityClass);
 
     if (auto pos = st.find_first_not_of(' '); pos == std::string_view::npos)
         return StellarClass(spectralClass, subClass);

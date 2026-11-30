@@ -545,14 +545,13 @@ private:
                stellarClass.getSpectralClass() < engine::SpectralClass::_FirstWhiteDwarf);
 
         constexpr auto subclassCount = static_cast<std::size_t>(engine::SpectralSubclass::_Count);
-        constexpr auto luminosityClassCount = static_cast<std::size_t>(engine::LuminosityClass::_Count);
 
         const auto spectralClassIdx = static_cast<std::size_t>(stellarClass.getSpectralClass())
                                     - static_cast<std::size_t>(engine::SpectralClass::_FirstNormal);
         const auto subclassIdx = static_cast<std::size_t>(stellarClass.getSubclass());
         const auto luminosityClassIdx = static_cast<std::size_t>(stellarClass.getLuminosityClass());
 
-        return subclassIdx + (spectralClassIdx + luminosityClassIdx * luminosityClassCount) * subclassCount;
+        return subclassIdx + (spectralClassIdx + luminosityClassIdx * engine::StellarClass::NormalClassCount) * subclassCount;
     }
 
     static constexpr std::size_t whiteDwarfIndex(engine::StellarClass stellarClass)

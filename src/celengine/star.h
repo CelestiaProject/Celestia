@@ -231,7 +231,7 @@ inline bool
 StarDetails::hasCorona() const
 {
     // Y dwarfs and T dwarf subclasses 5-9 don't have a corona
-    return temperature < 1170;
+    return temperature >= 1170;
 }
 
 inline bool

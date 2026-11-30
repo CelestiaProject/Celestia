@@ -87,9 +87,21 @@ void processOctree(const StarOctree& octree,
 }
 
 constexpr bool
-isInComparableRange(SpectralClass sc)
+isComparableAcrossTypes(SpectralClass sc)
 {
-    return sc >= SpectralClass::O && sc <= SpectralClass::Y;
+    return SpectralClass::O <= sc && sc <= SpectralClass::Y;
+}
+
+constexpr bool
+isAllowedForRanges(SpectralClass sc)
+{
+    return SpectralClass::_FirstNormal <= sc && sc < SpectralClass::_FirstExotic;
+}
+
+constexpr bool
+isValidSpectralClassRange(SpectralClass sc1, SpectralClass sc2)
+{
+    return sc1 == sc2 || (isComparableAcrossTypes(sc1) && isComparableAcrossTypes(sc2));
 }
 
 constexpr std::partial_ordering
@@ -102,7 +114,7 @@ compareSpectralClass(SpectralClass lhs, SpectralClass rhs)
         return std::partial_ordering::equivalent;
     }
 
-    return isInComparableRange(lhs) && isInComparableRange(rhs)
+    return isComparableAcrossTypes(lhs) && isComparableAcrossTypes(rhs)
         ? lhs <=> rhs
         : std::partial_ordering::unordered;
 }
@@ -238,7 +250,7 @@ SpectralTypeFilter::Parser::parseSpectralTypeFilter(std::string_view& st)
         }
     }
 
-    if (!isInComparableRange(m_filter.spectralFilter.firstClass))
+    if (!isAllowedForRanges(m_filter.spectralFilter.firstClass))
         return false;
 
     if (hasLuminosityPrefix)
@@ -250,8 +262,12 @@ SpectralTypeFilter::Parser::parseSpectralTypeFilter(std::string_view& st)
     }
 
     m_filter.spectralFilter.secondClass = StellarClass::parseSpectralClass(st, hasLuminosityPrefix);
-    if (!isInComparableRange(m_filter.spectralFilter.secondClass))
+    if (!isAllowedForRanges(m_filter.spectralFilter.secondClass) ||
+        !isValidSpectralClassRange(m_filter.spectralFilter.firstClass,
+                                   m_filter.spectralFilter.secondClass))
+    {
         return false;
+    }
 
     m_filter.spectralFilter.secondSubclass = StellarClass::parseSubclass(st, false);
     if (m_filter.spectralFilter.secondClass < m_filter.spectralFilter.firstClass)
@@ -744,7 +760,7 @@ StarBrowser::filterStar(const Star& star) const
 
         auto it = m_solarSystemCatalog->find(star.getIndex());
         if (it == m_solarSystemCatalog->end() &&
-            (!visibleOnly && parentHasPlanets(m_solarSystemCatalog, &star)))
+            !(visibleOnly && parentHasPlanets(m_solarSystemCatalog, &star)))
         {
             return false;
         }
