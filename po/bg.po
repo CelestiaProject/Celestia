@@ -3228,7 +3228,7 @@ msgstr "Покажи осите на телата"
 
 #: ../src/celestia/qt/qtselectionpopup.cpp:285
 msgid "Show &Frame Axes"
-msgstr "Покажи осите на кадъра"
+msgstr "Покажи осите на координатната система"
 
 #: ../src/celestia/qt/qtselectionpopup.cpp:291
 msgid "Show &Sun Direction"
