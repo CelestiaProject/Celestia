@@ -2809,7 +2809,7 @@ msgstr "Търсене на затъмнения..."
 
 #: ../src/celestia/qt/qteventfinder.cpp:435
 msgid "Set time to mid-eclipse"
-msgstr "Задай времето по средата на затъмнение"
+msgstr "Задай времето в средата на затъмнението"
 
 #: ../src/celestia/qt/qteventfinder.cpp:439
 #, qt-format
