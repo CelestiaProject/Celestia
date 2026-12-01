@@ -1548,7 +1548,7 @@ msgstr "Градове"
 #. ectx: property (text), widget (QCheckBox, landingSitesCheck)
 #: ../src/celestia/qt/preferences.ui:654
 msgid "Landing sites"
-msgstr "Места на приземяване"
+msgstr "Места за кацане"
 
 #. ectx: property (text), widget (QCheckBox, volcanoesCheck)
 #: ../src/celestia/qt/preferences.ui:661
