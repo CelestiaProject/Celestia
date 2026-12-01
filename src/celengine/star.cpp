@@ -374,62 +374,41 @@ constexpr std::array<SubclassValues, 3> rotperiod_M
                     1265.0f, 1265.0f, 1265.0f, 1265.0f, 1265.0f },
 };
 
-// Luminosity classes
-
-constexpr std::array<std::string_view, StellarClass::Lum_Count> LumClassNames
-{
-    "Ia-0"sv, "Ia"sv, "Ib"sv, "II"sv, "III"sv, "IV"sv, "V"sv, "VI"sv, ""sv
-};
-
-constexpr std::array<std::string_view, StellarClass::SubclassCount> SubclassNames
-{
-    "0"sv, "1"sv, "2"sv, "3"sv, "4"sv, "5"sv, "6"sv, "7"sv, "8"sv, "9"sv, ""sv
-};
-
-constexpr std::array<std::string_view, StellarClass::NormalClassCount> SpectralClassNames
-{
-    "O"sv, "B"sv, "A"sv, "F"sv, "G"sv, "K"sv, "M"sv, "R"sv,
-    "S"sv, "N"sv, "WC"sv, "WN"sv, "WO"sv, "?"sv, "L"sv, "T"sv, "Y"sv, "C"sv,
-};
-
-constexpr std::array<std::string_view, StellarClass::WDClassCount> WDSpectralClassNames
-{
-    "DA"sv, "DB"sv, "DC"sv, "DO"sv, "DQ"sv, "DZ"sv, "D"sv, "DX"sv,
-};
-
-constexpr unsigned int
-defaultSubclass(StellarClass::SpectralClass specClass)
+constexpr engine::SpectralSubclass
+defaultSubclass(engine::SpectralClass specClass)
 {
     // Since early O and Wolf-Rayet stars are exceedingly rare,
     // use temperature of the more common late types when the subclass
     // is unspecified in the spectral type.  For other stars, default
     // to subclass 5.
+    using enum engine::SpectralClass;
     switch (specClass)
     {
-    case StellarClass::Spectral_O:
-    case StellarClass::Spectral_WN:
-    case StellarClass::Spectral_WC:
-    case StellarClass::Spectral_WO:
-        return 9;
-    case StellarClass::Spectral_Y:
-        return 0;
+    case O:
+    case WN:
+    case WC:
+    case WO:
+        return engine::SpectralSubclass::C9;
+    case Y:
+        return engine::SpectralSubclass::C0;
     default:
-        return 5;
+        return engine::SpectralSubclass::C5;
     }
 }
 
 constexpr std::size_t
-luminosityIndex(StellarClass::LuminosityClass lumClass)
+luminosityIndex(engine::LuminosityClass lumClass)
 {
+    using enum engine::LuminosityClass;
     switch (lumClass)
     {
-    case StellarClass::Lum_Ia0:
-    case StellarClass::Lum_Ia:
-    case StellarClass::Lum_Ib:
-    case StellarClass::Lum_II:
+    case Ia0:
+    case Ia:
+    case Ib:
+    case II:
         return 2;
-    case StellarClass::Lum_III:
-    case StellarClass::Lum_IV:
+    case III:
+    case IV:
         return 1;
     default: // Lum_V, Lum_VI, Lum_Unknown
         return 0;
@@ -437,128 +416,102 @@ luminosityIndex(StellarClass::LuminosityClass lumClass)
 }
 
 constexpr float
-normalStarTemperature(StellarClass::SpectralClass specClass,
-                      unsigned int subclass,
+normalStarTemperature(engine::SpectralClass specClass,
+                      engine::SpectralSubclass subclass,
                       std::size_t lumIndex)
 {
+    using enum engine::SpectralClass;
+    const auto subclassIdx = static_cast<std::size_t>(subclass);
     switch (specClass)
     {
-    case StellarClass::Spectral_O:
-        return tempO[lumIndex][subclass];
-    case StellarClass::Spectral_B:
-        return tempB[lumIndex][subclass];
-    case StellarClass::Spectral_Unknown:
-    case StellarClass::Spectral_A:
-        return tempA[lumIndex][subclass];
-    case StellarClass::Spectral_F:
-        return tempF[lumIndex][subclass];
-    case StellarClass::Spectral_G:
-        return tempG[lumIndex][subclass];
-    case StellarClass::Spectral_K:
-        return tempK[lumIndex][subclass];
-    case StellarClass::Spectral_M:
-        return tempM[lumIndex][subclass];
-    case StellarClass::Spectral_R:
-        return tempK[lumIndex][subclass];
-    case StellarClass::Spectral_S:
-        return tempM[lumIndex][subclass];
-    case StellarClass::Spectral_N:
-        return tempM[lumIndex][subclass];
-    case StellarClass::Spectral_C:
-        return tempM[lumIndex][subclass];
-    case StellarClass::Spectral_WN:
-        return tempWN[subclass];
-    case StellarClass::Spectral_WC:
-        return tempWC[subclass];
-    case StellarClass::Spectral_WO:
-        return tempWO[subclass];
-    case StellarClass::Spectral_L:
-        return tempL[subclass];
-    case StellarClass::Spectral_T:
-        return tempT[subclass];
-    case StellarClass::Spectral_Y:
-        return tempY[subclass];
+    case O:
+        return tempO[lumIndex][subclassIdx];
+    case B:
+        return tempB[lumIndex][subclassIdx];
+    case Unknown:
+    case A:
+        return tempA[lumIndex][subclassIdx];
+    case F:
+        return tempF[lumIndex][subclassIdx];
+    case G:
+        return tempG[lumIndex][subclassIdx];
+    case K:
+    case R:
+        return tempK[lumIndex][subclassIdx];
+    case M:
+    case S:
+    case C:
+    case N:
+        return tempM[lumIndex][subclassIdx];
+    case WN:
+        return tempWN[subclassIdx];
+    case WC:
+        return tempWC[subclassIdx];
+    case WO:
+        return tempWO[subclassIdx];
+    case L:
+        return tempL[subclassIdx];
+    case T:
+        return tempT[subclassIdx];
+    case Y:
+        return tempY[subclassIdx];
     default:
         return 0.0f;
     }
 }
 
-void
-getPeriodAndBmagCorrection(StellarClass::SpectralClass specClass,
-                           unsigned int subclass,
-                           std::size_t lumIndex,
-                           float& period,
-                           float& bmagCorrection)
+struct PeriodBmagCorrection
 {
+    float period;
+    float bmagCorrection;
+};
+
+constexpr PeriodBmagCorrection
+getPeriodAndBmagCorrection(engine::SpectralClass specClass,
+                           engine::SpectralSubclass subclass,
+                           std::size_t lumIndex)
+{
+    using enum engine::SpectralClass;
+    const auto subclassIdx = static_cast<std::size_t>(subclass);
     switch (specClass)
     {
-    case StellarClass::Spectral_O:
-        period = rotperiod_O[lumIndex][subclass];
-        bmagCorrection = bmag_correctionO[lumIndex][subclass];
-        break;
-    case StellarClass::Spectral_B:
-        period = rotperiod_B[lumIndex][subclass];
-        bmagCorrection = bmag_correctionB[lumIndex][subclass];
-        break;
-    case StellarClass::Spectral_Unknown:
-    case StellarClass::Spectral_A:
-        period = rotperiod_A[lumIndex][subclass];
-        bmagCorrection = bmag_correctionA[lumIndex][subclass];
-        break;
-    case StellarClass::Spectral_F:
-        period = rotperiod_F[lumIndex][subclass];
-        bmagCorrection = bmag_correctionF[lumIndex][subclass];
-        break;
-    case StellarClass::Spectral_G:
-        period = rotperiod_G[lumIndex][subclass];
-        bmagCorrection = bmag_correctionG[lumIndex][subclass];
-        break;
-    case StellarClass::Spectral_K:
-        period = rotperiod_K[lumIndex][subclass];
-        bmagCorrection = bmag_correctionK[lumIndex][subclass];
-        break;
-    case StellarClass::Spectral_M:
-        period = rotperiod_M[lumIndex][subclass];
-        bmagCorrection = bmag_correctionM[lumIndex][subclass];
-        break;
-
-    case StellarClass::Spectral_R:
-    case StellarClass::Spectral_S:
-    case StellarClass::Spectral_N:
-    case StellarClass::Spectral_C:
-        period = rotperiod_M[lumIndex][subclass];
-        bmagCorrection = bmag_correctionM[lumIndex][subclass];
-        break;
-
-    case StellarClass::Spectral_WC:
-    case StellarClass::Spectral_WN:
-    case StellarClass::Spectral_WO:
-        period = rotperiod_O[lumIndex][subclass];
-        bmagCorrection = bmag_correctionO[lumIndex][subclass];
-        break;
-
-    case StellarClass::Spectral_L:
+    case O:
+        return {rotperiod_O[lumIndex][subclassIdx], bmag_correctionO[lumIndex][subclassIdx]};
+    case B:
+        return {rotperiod_B[lumIndex][subclassIdx], bmag_correctionB[lumIndex][subclassIdx]};
+    case Unknown:
+    case A:
+        return {rotperiod_A[lumIndex][subclassIdx], bmag_correctionA[lumIndex][subclassIdx]};
+    case F:
+        return {rotperiod_F[lumIndex][subclassIdx], bmag_correctionF[lumIndex][subclassIdx]};
+    case G:
+        return {rotperiod_G[lumIndex][subclassIdx], bmag_correctionG[lumIndex][subclassIdx]};
+    case K:
+        return {rotperiod_K[lumIndex][subclassIdx], bmag_correctionK[lumIndex][subclassIdx]};
+    case M:
+    case S:
+    case C:
+    case R:
+    case N:
+        return {rotperiod_M[lumIndex][subclassIdx], bmag_correctionM[lumIndex][subclassIdx]};
+    case WC:
+    case WN:
+    case WO:
+        return {rotperiod_O[lumIndex][subclassIdx], bmag_correctionO[lumIndex][subclassIdx]};
+    case L:
         // Assume that brown dwarfs are fast rotators like late M dwarfs
-        period = 0.2f;
-        bmagCorrection = bmag_correctionL[subclass];
-        break;
+        return {0.2f, bmag_correctionL[subclassIdx]};
 
-    case StellarClass::Spectral_T:
+    case T:
         // Assume that brown dwarfs are fast rotators like late M dwarfs
-        period = 0.2f;
-        bmagCorrection = bmag_correctionT[subclass];
-        break;
+        return {0.2f, bmag_correctionT[subclassIdx]};
 
-    case StellarClass::Spectral_Y:
+    case Y:
         // Assume that brown dwarfs are fast rotators like late M dwarfs
-        period = 0.2f;
-        bmagCorrection = bmag_correctionY[subclass];
-        break;
+        return {0.2f, bmag_correctionY[subclassIdx]};
 
     default:
-        period = 1.0f;
-        bmagCorrection = 0.0f;
-        break;
+        return {1.0f, 0.0f};
     }
 }
 
@@ -581,64 +534,64 @@ public:
     const StarDetails::StarTextureSet& getStarTextures() const { return starTextures; }
     void setStarTextures(const StarDetails::StarTextureSet&);
 
-    const boost::intrusive_ptr<StarDetails>& getNormalStarDetails(StellarClass::SpectralClass,
-                                                                  unsigned int,
-                                                                  StellarClass::LuminosityClass);
-    const boost::intrusive_ptr<StarDetails>& getWhiteDwarfDetails(StellarClass::SpectralClass,
-                                                                  unsigned int);
-    const boost::intrusive_ptr<StarDetails>& getNeutronStarDetails();
-    const boost::intrusive_ptr<StarDetails>& getBlackHoleDetails();
-    const boost::intrusive_ptr<StarDetails>& getBarycenterDetails();
+    const boost::intrusive_ptr<StarDetails>& getStarDetails(engine::StellarClass);
 
     static StarDetailsManager& getManager();
 
 private:
-    static constexpr std::size_t normalStarIndex(StellarClass::SpectralClass specClass,
-                                                 unsigned int subclass,
-                                                 StellarClass::LuminosityClass lumClass)
+    static constexpr std::size_t normalStarIndex(engine::StellarClass stellarClass)
     {
-        return static_cast<std::size_t>(subclass) +
-               (static_cast<std::size_t>(specClass) +
-                static_cast<std::size_t>(lumClass) * static_cast<std::size_t>(StellarClass::Spectral_Count)) *
-               static_cast<std::size_t>(StellarClass::SubclassCount);
+        assert(engine::SpectralClass::_FirstNormal <= stellarClass.getSpectralClass() &&
+               stellarClass.getSpectralClass() < engine::SpectralClass::_FirstWhiteDwarf);
+
+        constexpr auto subclassCount = static_cast<std::size_t>(engine::SpectralSubclass::_Count);
+
+        const auto spectralClassIdx = static_cast<std::size_t>(stellarClass.getSpectralClass())
+                                    - static_cast<std::size_t>(engine::SpectralClass::_FirstNormal);
+        const auto subclassIdx = static_cast<std::size_t>(stellarClass.getSubclass());
+        const auto luminosityClassIdx = static_cast<std::size_t>(stellarClass.getLuminosityClass());
+
+        return subclassIdx + (spectralClassIdx + luminosityClassIdx * engine::StellarClass::NormalClassCount) * subclassCount;
     }
 
-    static constexpr std::size_t whiteDwarfSpectralClassIndex(StellarClass::SpectralClass specClass)
+    static constexpr std::size_t whiteDwarfIndex(engine::StellarClass stellarClass)
     {
-        return static_cast<std::size_t>(specClass) - static_cast<std::size_t>(StellarClass::FirstWDClass);
+        assert(engine::SpectralClass::_FirstWhiteDwarf <= stellarClass.getSpectralClass() &&
+               stellarClass.getSpectralClass() < engine::SpectralClass::_FirstExotic);
+
+        constexpr auto subclassCount = static_cast<std::size_t>(engine::SpectralSubclass::_Count);
+        const auto spectralClassIdx = static_cast<std::size_t>(stellarClass.getSpectralClass())
+                                    - static_cast<std::size_t>(engine::SpectralClass::_FirstWhiteDwarf);
+        const auto subclassIdx = static_cast<std::size_t>(stellarClass.getSubclass());
+
+        return subclassIdx + spectralClassIdx * subclassCount;
     }
 
-    static constexpr std::size_t whiteDwarfIndex(std::size_t scIndex, unsigned int subclass)
-    {
-        return static_cast<std::size_t>(subclass) +
-               (scIndex * static_cast<std::size_t>(StellarClass::SubclassCount));
-    }
-
-    static boost::intrusive_ptr<StarDetails> createStandardStarType(std::string_view specTypeName,
+    static boost::intrusive_ptr<StarDetails> createStandardStarType(engine::StellarClass stellarClass,
                                                                     float _temperature,
                                                                     float _rotationPeriod);
-    boost::intrusive_ptr<StarDetails> createNormalStarDetails(StellarClass::SpectralClass,
-                                                              unsigned int,
-                                                              StellarClass::LuminosityClass);
-    boost::intrusive_ptr<StarDetails> createWhiteDwarfDetails(std::size_t,
-                                                              unsigned int);
+
+    boost::intrusive_ptr<StarDetails> createUnknownStarDetails();
+    boost::intrusive_ptr<StarDetails> createNormalStarDetails(engine::StellarClass);
+    boost::intrusive_ptr<StarDetails> createWhiteDwarfDetails(engine::StellarClass);
     boost::intrusive_ptr<StarDetails> createNeutronStarDetails();
     static boost::intrusive_ptr<StarDetails> createBlackHoleDetails();
     static boost::intrusive_ptr<StarDetails> createBarycenterDetails();
 
-    static constexpr auto nNormal = static_cast<std::size_t>(StellarClass::Spectral_Count) *
-                                    static_cast<std::size_t>(StellarClass::SubclassCount) *
-                                    static_cast<std::size_t>(StellarClass::Lum_Count);
-    static constexpr auto nWhiteDwarf = static_cast<std::size_t>(StellarClass::WDClassCount) *
-                                        static_cast<std::size_t>(StellarClass::SubclassCount);
+    static constexpr auto nNormal = engine::StellarClass::NormalClassCount *
+                                    static_cast<std::size_t>(engine::SpectralSubclass::_Count) *
+                                    static_cast<std::size_t>(engine::LuminosityClass::_Count);
+    static constexpr auto nWhiteDwarf = engine::StellarClass::WhiteDwarfClassCount *
+                                        static_cast<std::size_t>(engine::SpectralSubclass::_Count);
 
-    StarDetails::StarTextureSet starTextures{ };
+    StarDetails::StarTextureSet starTextures;
 
-    std::array<boost::intrusive_ptr<StarDetails>, nNormal>     normalStarDetails{ };
-    std::array<boost::intrusive_ptr<StarDetails>, nWhiteDwarf> whiteDwarfDetails{ };
-    boost::intrusive_ptr<StarDetails> neutronStarDetails{ };
-    boost::intrusive_ptr<StarDetails> blackHoleDetails{ };
-    boost::intrusive_ptr<StarDetails> barycenterDetails{ };
+    std::array<boost::intrusive_ptr<StarDetails>, nNormal>     normalStarDetails;
+    std::array<boost::intrusive_ptr<StarDetails>, nWhiteDwarf> whiteDwarfDetails;
+    boost::intrusive_ptr<StarDetails> unknownStarDetails;
+    boost::intrusive_ptr<StarDetails> neutronStarDetails;
+    boost::intrusive_ptr<StarDetails> blackHoleDetails;
+    boost::intrusive_ptr<StarDetails> barycenterDetails;
 };
 
 StarDetailsManager::StarDetailsManager()
@@ -661,75 +614,64 @@ StarDetailsManager::setStarTextures(const StarDetails::StarTextureSet& textures)
 }
 
 const boost::intrusive_ptr<StarDetails>&
-StarDetailsManager::getNormalStarDetails(StellarClass::SpectralClass specClass,
-                                         unsigned int subclass,
-                                         StellarClass::LuminosityClass lumClass)
+StarDetailsManager::getStarDetails(engine::StellarClass stellarClass)
 {
-    if (subclass > StellarClass::Subclass_Unknown)
-        subclass = StellarClass::Subclass_Unknown;
+    using enum engine::StellarClass::Category;
+    switch (stellarClass.getCategory())
+    {
+    case Unknown:
+        if (!unknownStarDetails)
+            unknownStarDetails = createUnknownStarDetails();
+        return unknownStarDetails;
 
-    std::size_t index = normalStarIndex(specClass, subclass, lumClass);
-    if (normalStarDetails[index] == nullptr)
-        normalStarDetails[index] = createNormalStarDetails(specClass, subclass, lumClass);
+    case Normal:
+        {
+            auto& details = normalStarDetails[normalStarIndex(stellarClass)];
+            if (!details)
+                details = createNormalStarDetails(stellarClass);
+            return details;
+        }
 
-    return normalStarDetails[index];
-}
+    case WhiteDwarf:
+        {
+            auto& details = whiteDwarfDetails[whiteDwarfIndex(stellarClass)];
+            if (!details)
+                details = createWhiteDwarfDetails(stellarClass);
+            return details;
+        }
 
-const boost::intrusive_ptr<StarDetails>&
-StarDetailsManager::getWhiteDwarfDetails(StellarClass::SpectralClass specClass,
-                                         unsigned int subclass)
-{
-    // Hack assumes all WD types are consecutive
-    auto scIndex = whiteDwarfSpectralClassIndex(specClass);
+    case NeutronStar:
+        if (!neutronStarDetails)
+            neutronStarDetails = createNeutronStarDetails();
+        return neutronStarDetails;
 
-    if (subclass > StellarClass::Subclass_Unknown)
-        subclass = StellarClass::Subclass_Unknown;
+    case BlackHole:
+        if (!blackHoleDetails)
+            blackHoleDetails = createBlackHoleDetails();
+        return blackHoleDetails;
 
-    std::size_t index = whiteDwarfIndex(scIndex, subclass);
-    if (whiteDwarfDetails[index] == nullptr)
-        whiteDwarfDetails[index] = createWhiteDwarfDetails(scIndex, subclass);
+    case Barycenter:
+        if (!barycenterDetails)
+            barycenterDetails = createBarycenterDetails();
+        return barycenterDetails;
 
-    return whiteDwarfDetails[index];
-}
-
-const boost::intrusive_ptr<StarDetails>&
-StarDetailsManager::getNeutronStarDetails()
-{
-    if (neutronStarDetails == nullptr)
-        neutronStarDetails = createNeutronStarDetails();
-
-    return neutronStarDetails;
-}
-
-const boost::intrusive_ptr<StarDetails>&
-StarDetailsManager::getBlackHoleDetails()
-{
-    if (blackHoleDetails == nullptr)
-        blackHoleDetails = createBlackHoleDetails();
-
-    return blackHoleDetails;
-}
-
-const boost::intrusive_ptr<StarDetails>&
-StarDetailsManager::getBarycenterDetails()
-{
-    if (barycenterDetails == nullptr)
-        barycenterDetails = createBarycenterDetails();
-
-    return barycenterDetails;
+    default:
+        assert(0);
+        if (!unknownStarDetails)
+            unknownStarDetails = createUnknownStarDetails();
+        return unknownStarDetails;
+    }
 }
 
 boost::intrusive_ptr<StarDetails>
-StarDetailsManager::createStandardStarType(std::string_view specTypeName,
+StarDetailsManager::createStandardStarType(engine::StellarClass spectralType,
                                            float _temperature,
                                            float _rotationPeriod)
 {
     boost::intrusive_ptr<StarDetails> details(new StarDetails, false);
     details->temperature = _temperature;
 
-    auto length = std::min(details->spectralType.size() - 1, specTypeName.size());
-    std::memcpy(details->spectralType.data(), specTypeName.data(), length);
-    details->spectralType[length] = '\0';
+    details->spectralType = spectralType;
 
     details->rotationModel = std::make_shared<ephem::UniformRotationModel>(_rotationPeriod,
                                                                            0.0f,
@@ -740,44 +682,44 @@ StarDetailsManager::createStandardStarType(std::string_view specTypeName,
 }
 
 boost::intrusive_ptr<StarDetails>
-StarDetailsManager::createNormalStarDetails(StellarClass::SpectralClass specClass,
-                                            unsigned int subclass,
-                                            StellarClass::LuminosityClass lumClass)
+StarDetailsManager::createUnknownStarDetails()
 {
-    std::string name;
-    if ((lumClass == StellarClass::Lum_VI) &&
-        (specClass >= StellarClass::Spectral_O) && (specClass <= StellarClass::Spectral_A))
-    {
-        // Hot subdwarfs are prefixed with "sd", while cool subdwarfs use
-        // luminosity class VI, per recommendations in arXiv:0805.2567v1
-        name = fmt::format("sd{}{}",
-                            SpectralClassNames[specClass],
-                            SubclassNames[subclass]);
-    }
-    else
-    {
-        name = fmt::format("{}{}{}",
-                            SpectralClassNames[specClass],
-                            SubclassNames[subclass],
-                            LumClassNames[lumClass]);
-    }
+    constexpr auto specClass = engine::SpectralClass::Unknown;
+    constexpr auto subclass = engine::SpectralSubclass::C5;
+    constexpr auto lumIndex = luminosityIndex(engine::LuminosityClass::Unknown);
 
+    constexpr float temp = normalStarTemperature(specClass, subclass, lumIndex);
+    constexpr auto period = getPeriodAndBmagCorrection(specClass, subclass, lumIndex).period;
+
+    auto details = createStandardStarType({}, temp, period);
+    details->texture = starTextures.starTex[static_cast<std::size_t>(engine::SpectralClass::Unknown)];
+    if (details->texture == util::TextureHandle::Invalid)
+        details->texture = starTextures.defaultTex;
+    return details;
+}
+
+boost::intrusive_ptr<StarDetails>
+StarDetailsManager::createNormalStarDetails(engine::StellarClass stellarClass)
+{
     // Use the same properties for an unknown subclass as for subclass 5
-    if (subclass == StellarClass::Subclass_Unknown)
+    auto specClass = stellarClass.getSpectralClass();
+    assert(engine::SpectralClass::_FirstNormal <= specClass &&
+           specClass < engine::SpectralClass::_FirstWhiteDwarf);
+
+    auto subclass = stellarClass.getSubclass();
+    if (subclass == engine::SpectralSubclass::Unknown)
         subclass = defaultSubclass(specClass);
 
-    std::size_t lumIndex = luminosityIndex(lumClass);
+    std::size_t lumIndex = luminosityIndex(stellarClass.getLuminosityClass());
 
     float temp = normalStarTemperature(specClass, subclass, lumIndex);
 
-    float bmagCorrection;
-    float period;
-    getPeriodAndBmagCorrection(specClass, subclass, lumIndex, period, bmagCorrection);
+    const auto [period, bmagCorrection] = getPeriodAndBmagCorrection(specClass, subclass, lumIndex);
 
-    auto details = createStandardStarType(name, temp, period);
+    auto details = createStandardStarType(stellarClass, temp, period);
     details->bolometricCorrection = bmagCorrection;
 
-    details->texture = starTextures.starTex[specClass];
+    details->texture = starTextures.starTex[static_cast<std::size_t>(specClass)];
     if (details->texture == util::TextureHandle::Invalid)
         details->texture = starTextures.defaultTex;
 
@@ -785,35 +727,33 @@ StarDetailsManager::createNormalStarDetails(StellarClass::SpectralClass specClas
 }
 
 boost::intrusive_ptr<StarDetails>
-StarDetailsManager::createWhiteDwarfDetails(std::size_t scIndex,
-                                            unsigned int subclass)
+StarDetailsManager::createWhiteDwarfDetails(engine::StellarClass stellarClass)
 {
-    auto name = fmt::format("{}{}",
-                            WDSpectralClassNames[scIndex],
-                            SubclassNames[subclass]);
-
     float temp;
     float bmagCorrection;
-    // subclass is always >= 0:
-    if (subclass <= 9)
-    {
-        temp = tempWD[subclass];
-        bmagCorrection = bmag_correctionWD[subclass];
-    }
-    else
+
+    if (auto subclass = stellarClass.getSubclass(); subclass == engine::SpectralSubclass::Unknown)
     {
         // Treat unknown as subclass 5
         temp = tempWD[5];
         bmagCorrection = bmag_correctionWD[5];
+    }
+    else
+    {
+        auto subclassIdx = static_cast<std::size_t>(subclass);
+        assert(subclassIdx < tempWD.size());
+        temp = tempWD[subclassIdx];
+        assert(subclassIdx < bmag_correctionWD.size());
+        bmagCorrection = bmag_correctionWD[subclassIdx];
     }
 
     // Assign white dwarfs a rotation period of half an hour; very
     // rough, as white rotation rates vary a lot.
     float period = 1.0f / 48.0f;
 
-    auto details = createStandardStarType(name, temp, period);
+    auto details = createStandardStarType(stellarClass, temp, period);
     details->bolometricCorrection = bmagCorrection;
-    details->texture = starTextures.starTex[StellarClass::Spectral_D];
+    details->texture = starTextures.whiteDwarfTex;
     if (details->texture == util::TextureHandle::Invalid)
         details->texture = starTextures.defaultTex;
     return details;
@@ -824,8 +764,8 @@ StarDetailsManager::createNeutronStarDetails()
 {
     // The default neutron star has a rotation period of one second,
     // surface temperature of five million K.
-    auto details = createStandardStarType("Q"sv, 5000000.0f,
-                                          1.0f / 86400.0f);
+    auto details = createStandardStarType(engine::StellarClass(engine::SpectralClass::NeutronStar),
+                                          5'000'000.0f, 1.0f / 86400.0f);
     details->radius = 10.0f;
     details->knowledge = StarDetails::Knowledge::KnowRadius;
     details->texture = starTextures.neutronStarTex;
@@ -837,12 +777,13 @@ StarDetailsManager::createNeutronStarDetails()
 inline boost::intrusive_ptr<StarDetails>
 StarDetailsManager::createBlackHoleDetails()
 {
-    // Default black hole parameters are based on a one solar mass
+    // Default black hole parameters are based on a 10 solar mass
     // black hole.
     // The temperature is computed from the equation:
     //      T=h_bar c^3/(8 pi G k m)
-    auto details = createStandardStarType("X"sv, 6.15e-8f, 1.0f / 86400.0f);
-    details->radius = 2.9f;
+    auto details = createStandardStarType(engine::StellarClass(engine::SpectralClass::BlackHole),
+                                          6.15e-9f, 1.0f / 86400.0f);
+    details->radius = 29.5f;
     details->knowledge = StarDetails::Knowledge::KnowRadius;
     return details;
 }
@@ -850,7 +791,8 @@ StarDetailsManager::createBlackHoleDetails()
 inline boost::intrusive_ptr<StarDetails>
 StarDetailsManager::createBarycenterDetails()
 {
-    auto details = createStandardStarType("Bary"sv, 1.0f, 1.0f);
+    auto details = createStandardStarType(engine::StellarClass(engine::SpectralClass::Barycenter),
+                                          1.0f, 1.0f);
     details->radius = 0.001f;
     details->knowledge = StarDetails::Knowledge::KnowRadius;
     details->visible = false;
@@ -858,33 +800,10 @@ StarDetailsManager::createBarycenterDetails()
 }
 
 boost::intrusive_ptr<StarDetails>
-StarDetails::GetStarDetails(const StellarClass& sc)
+StarDetails::GetStarDetails(engine::StellarClass sc)
 {
     StarDetailsManager& manager = StarDetailsManager::getManager();
-    switch (sc.getStarType())
-    {
-    case StellarClass::NormalStar:
-        return manager.getNormalStarDetails(sc.getSpectralClass(),
-                                            sc.getSubclass(),
-                                            sc.getLuminosityClass());
-
-    case StellarClass::WhiteDwarf:
-        return manager.getWhiteDwarfDetails(sc.getSpectralClass(),
-                                            sc.getSubclass());
-    case StellarClass::NeutronStar:
-        return manager.getNeutronStarDetails();
-    case StellarClass::BlackHole:
-        return manager.getBlackHoleDetails();
-    default:
-        return nullptr;
-    }
-}
-
-boost::intrusive_ptr<StarDetails>
-StarDetails::GetBarycenterDetails()
-{
-    StarDetailsManager& manager = StarDetailsManager::getManager();
-    return manager.getBarycenterDetails();
+    return manager.getStarDetails(sc);
 }
 
 void
@@ -892,11 +811,6 @@ StarDetails::SetStarTextures(const StarTextureSet& _starTextures)
 {
     StarDetailsManager& manager = StarDetailsManager::getManager();
     manager.setStarTextures(_starTextures);
-}
-
-StarDetails::StarDetails()
-{
-    spectralType[0] = '\0';
 }
 
 boost::intrusive_ptr<StarDetails>

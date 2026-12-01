@@ -15,7 +15,6 @@
 #include <algorithm>
 #include <any>
 #include <cassert>
-#include <cstring>
 #include <optional>
 #include <set>
 #include <string>
@@ -41,8 +40,8 @@
 #include <QModelIndex>
 #include <QPushButton>
 #include <QRadioButton>
-#include <QRegularExpression>
 #include <QString>
+#include <QStringView>
 #include <QTreeView>
 #include <QVariant>
 #include <QVBoxLayout>
@@ -76,21 +75,31 @@ namespace
 
 struct UserData //NOSONAR
 {
-    UserData(const QString& _displayName, const QCollatorSortKey& _sortKey) :
-        displayName(_displayName), sortKey(_sortKey)
+    UserData(const QString& _displayName,
+             const QString& _spectralType,
+             const QCollatorSortKey& _sortKey) :
+        displayName(_displayName),
+        spectralType(_spectralType),
+        sortKey(_sortKey)
     {}
 
     QString displayName;
+    QString spectralType;
     QCollatorSortKey sortKey;
 };
 
-struct StarFilter
-{
-    engine::StarBrowser::Filter filter{ engine::StarBrowser::Filter::All };
-    QRegularExpression regexp;
-};
-
 } // end unnamed namespace
+
+QValidator::State
+SpectralTypeFilterValidator::validate(QString& input, int& /* pos */) const
+{
+    engine::SpectralTypeFilter filter;
+    return filter.parse(input.toStdString())
+        ? State::Acceptable
+        : State::Intermediate;
+}
+
+
 
 class StarBrowser::StarTableModel : public QAbstractTableModel, public ModelHelper
 {
@@ -103,6 +112,9 @@ public:
 
     explicit StarTableModel(const Universe* universe);
     ~StarTableModel() override = default;
+
+    void setFilter(engine::StarBrowser::Filter f) { m_starBrowser.setFilter(f); }
+    void setSpectralTypeFilter(const engine::SpectralTypeFilter& f) { m_starBrowser.setSpectralTypeFilter(f); }
 
     // Methods from QAbstractTableModel
     Qt::ItemFlags flags(const QModelIndex& index) const override;
@@ -117,7 +129,6 @@ public:
 
     void populate(const UniversalCoord& _observerPos,
                   double _now,
-                  const StarFilter& filter,
                   engine::StarBrowser::Comparison comparison);
 
     const Star* itemAtRow(unsigned int) const;
@@ -174,7 +185,7 @@ StarBrowser::StarTableModel::data(const QModelIndex& index, int role) const
         case AbsMagColumn:
             return QString("%L1").arg(record.star->getAbsoluteMagnitude(), 0, 'f', 2);
         case SpectralTypeColumn:
-            return QString(record.star->getSpectralType());
+            return std::any_cast<UserData>(&record.userData)->spectralType;
         default:
             return QVariant();
         }
@@ -274,7 +285,7 @@ StarBrowser::StarTableModel::sort(int column, Qt::SortOrder order)
         std::ranges::sort(m_records, pred, [](const auto& r) { return r.star->getAbsoluteMagnitude(); });
         break;
     case SpectralTypeColumn:
-        std::ranges::sort(m_records, pred, [](const auto& r) { return std::string_view(r.star->getSpectralType()); });
+        std::ranges::sort(m_records, pred, [](const auto& r) -> const auto& { return std::any_cast<UserData>(&r.userData)->spectralType; });
         break;
     default:
         assert(0);
@@ -287,18 +298,8 @@ StarBrowser::StarTableModel::sort(int column, Qt::SortOrder order)
 void
 StarBrowser::StarTableModel::populate(const UniversalCoord& _observerPos,
                                       double _now,
-                                      const StarFilter& filter,
                                       engine::StarBrowser::Comparison comparison)
 {
-    m_starBrowser.setFilter(filter.filter);
-    if (util::is_set(filter.filter, engine::StarBrowser::Filter::SpectralType) && filter.regexp.isValid())
-    {
-        m_starBrowser.setSpectralTypeFilter([regexp = filter.regexp](const char* sptype)
-                                            {
-                                                return regexp.match(sptype).hasMatch();
-                                            });
-    }
-
     m_starBrowser.setComparison(comparison);
     m_starBrowser.setPosition(_observerPos);
     m_starBrowser.setTime(_now);
@@ -313,10 +314,14 @@ StarBrowser::StarTableModel::populate(const UniversalCoord& _observerPos,
 
     m_starBrowser.populate(m_records);
     const StarDatabase* starDB = m_universe->getStarCatalog();
+    fmt::basic_memory_buffer<char, 16> spectralTypeBuffer;
     for (auto& record : m_records)
     {
         auto name = starDB->getStarName(*record.star, true);
+        spectralTypeBuffer.clear();
+        fmt::format_to(std::back_inserter(spectralTypeBuffer), "{:d}", record.star->getSpectralType());
         record.userData.emplace<UserData>(QString::fromStdString(ReplaceGreekLetterAbbr(name)),
+                                          QString::fromUtf8(spectralTypeBuffer.data(), spectralTypeBuffer.size()),
                                           m_coll.sortKey(QString::fromStdString(name)));
     }
 
@@ -397,6 +402,9 @@ StarBrowser::StarBrowser(CelestiaCore* _appCore, QWidget* parent, InfoPanel* _in
     spectralTypeFilterBox = new QLineEdit();
     connect(spectralTypeFilterBox, SIGNAL(editingFinished()), this, SLOT(slotRefreshTable()));
     filterGroupLayout->addWidget(spectralTypeFilterBox, 0, 2);
+
+    auto spectralTypeFilterValidator = new SpectralTypeFilterValidator(this);
+    spectralTypeFilterBox->setValidator(spectralTypeFilterValidator);
 
     filterGroup->setLayout(filterGroupLayout);
     layout->addWidget(filterGroup);
@@ -491,21 +499,23 @@ StarBrowser::slotRefreshTable()
     treeView->clearSelection();
 
     // Set up the filter
-    StarFilter filter;
-    if (withPlanetsFilterBox->checkState() == Qt::Checked) { filter.filter |= engine::StarBrowser::Filter::WithPlanets; }
-    if (multipleFilterBox->checkState() == Qt::Checked) { filter.filter |= engine::StarBrowser::Filter::Multiple; }
-    if (barycentersFilterBox->checkState() != Qt::Checked) { filter.filter |= engine::StarBrowser::Filter::Visible; }
+    auto filter = engine::StarBrowser::Filter::All;
+    if (withPlanetsFilterBox->checkState() == Qt::Checked) { filter |= engine::StarBrowser::Filter::WithPlanets; }
+    if (multipleFilterBox->checkState() == Qt::Checked) { filter |= engine::StarBrowser::Filter::Multiple; }
+    if (barycentersFilterBox->checkState() != Qt::Checked) { filter |= engine::StarBrowser::Filter::Visible; }
     if (auto spFilter = spectralTypeFilterBox->text(); !spFilter.isEmpty())
     {
-#if QT_VERSION < QT_VERSION_CHECK(6, 6, 0)
-        filter.regexp = QRegularExpression::fromWildcard(spFilter, Qt::CaseInsensitive, QRegularExpression::DefaultWildcardConversion);
-#else
-        filter.regexp = QRegularExpression::fromWildcard(spFilter, Qt::CaseInsensitive, QRegularExpression::NonPathWildcardConversion);
-#endif
-        filter.filter |= engine::StarBrowser::Filter::SpectralType;
+        engine::SpectralTypeFilter spectralTypeFilter;
+        if (spectralTypeFilter.parse(spFilter.toStdString()))
+        {
+            starModel->setSpectralTypeFilter(spectralTypeFilter);
+            filter |= engine::StarBrowser::Filter::SpectralType;
+        }
     }
 
-    starModel->populate(observerPos, now, filter, comparison);
+    starModel->setFilter(filter);
+
+    starModel->populate(observerPos, now, comparison);
 
     treeView->resizeColumnToContents(StarTableModel::DistanceColumn);
     treeView->resizeColumnToContents(StarTableModel::AppMagColumn);

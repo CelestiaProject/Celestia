@@ -2,11 +2,11 @@
 # Copyright (C) YEAR Celestia Development Team
 # This file is distributed under the same license as the celestia package.
 # FIRST AUTHOR <EMAIL@ADDRESS>, YEAR.
-# 
+#
 # Translators:
 # 375gnu <375gnu@gmail.com>, 2023
 # Georgi Georgiev (RacerBG) <g.georgiev.shumen@gmail.com>, 2026
-# 
+#
 #, fuzzy
 msgid ""
 msgstr ""
@@ -931,9 +931,9 @@ msgid "Black hole"
 msgstr "Черна дупка"
 
 #: ../src/celestia/hud.cpp:455
-#, c-format
-msgid "Class: %s\n"
-msgstr "Спектрален клас: %s\n"
+#, c++-format
+msgid "Class: {:d}\n"
+msgstr "Спектрален клас: {:d}\n"
 
 #: ../src/celestia/hud.cpp:458
 #, c++-format

@@ -1,20 +1,30 @@
 #include <cstdint>
+#include <optional>
 
 #include <doctest.h>
 
 #include <celengine/stellarclass.h>
 
-#define CHECK_NORMAL_STAR(u, _class)                                    \
-        REQUIRE(u.getStarType() == StellarClass::NormalStar);           \
-        REQUIRE(u.getSpectralClass() == _class);                        \
-        REQUIRE(u.getSubclass() == 5);                                  \
-        REQUIRE(u.getLuminosityClass() == StellarClass::Lum_Ia0);
+using celestia::engine::StellarClass;
+using celestia::engine::SpectralClass;
+using celestia::engine::SpectralSubclass;
+using celestia::engine::LuminosityClass;
 
-#define CHECK_WHITE_DWARF(u, _class)                                    \
-        REQUIRE(u.getStarType() == StellarClass::WhiteDwarf);           \
-        REQUIRE(u.getSpectralClass() == _class);                        \
-        REQUIRE(u.getSubclass() == 5);                                  \
-        REQUIRE(u.getLuminosityClass() == StellarClass::Lum_Unknown);
+#define CHECK_NORMAL_STAR(u, _class)                                      \
+    do {                                                                  \
+        REQUIRE((u).getCategory() == StellarClass::Category::Normal);     \
+        REQUIRE((u).getSpectralClass() == _class);                        \
+        REQUIRE((u).getSubclass() == SpectralSubclass::C5);               \
+        REQUIRE((u).getLuminosityClass() == LuminosityClass::Ia0);        \
+    } while (false)
+
+#define CHECK_WHITE_DWARF(u, _class)                                      \
+    do {                                                                  \
+        REQUIRE((u).getCategory() == StellarClass::Category::WhiteDwarf); \
+        REQUIRE((u).getSpectralClass() == _class);                        \
+        REQUIRE((u).getSubclass() == SpectralSubclass::C5);               \
+        REQUIRE((u).getLuminosityClass() == LuminosityClass::Unknown);    \
+    } while (false)
 
 TEST_SUITE_BEGIN("StellarClass");
 
@@ -22,177 +32,131 @@ TEST_CASE("StellarClass packing")
 {
     SUBCASE("StellarClass::Spectral_WO")
     {
-        StellarClass sc(StellarClass::NormalStar,
-                        StellarClass::Spectral_WO,
-                        5,
-                        StellarClass::Lum_Ia0);
+        StellarClass sc(SpectralClass::WO,
+                        SpectralSubclass::C5,
+                        LuminosityClass::Ia0);
 
         std::uint16_t packed;
-        StellarClass u;
+        std::optional<StellarClass> u;
 
         SUBCASE("Packed as V1")
         {
             packed = sc.packV1();
-            REQUIRE(u.unpackV1(packed));
-            CHECK_NORMAL_STAR(u, StellarClass::Spectral_Unknown);
-        }
-
-        SUBCASE("Packed as V2")
-        {
-            packed = sc.packV2();
-            REQUIRE(u.unpackV2(packed));
-            CHECK_NORMAL_STAR(u, StellarClass::Spectral_WO);
+            u = StellarClass::unpackV1(packed);
+            REQUIRE(u.has_value());
+            REQUIRE(u->getCategory() == StellarClass::Category::Unknown);
+            REQUIRE(u->getSpectralClass() == SpectralClass::Unknown);
         }
     }
 
     SUBCASE("StellarClass::Spectral_Y")
     {
-        StellarClass sc(StellarClass::NormalStar,
-                        StellarClass::Spectral_Y,
-                        5,
-                        StellarClass::Lum_Ia0);
+        StellarClass sc(SpectralClass::Y,
+                        SpectralSubclass::C5,
+                        LuminosityClass::Ia0);
 
         std::uint16_t packed;
-        StellarClass u;
+        std::optional<StellarClass> u;
 
         SUBCASE("Packed as V1")
         {
             packed = sc.packV1();
-            REQUIRE(u.unpackV1(packed));
-            CHECK_NORMAL_STAR(u, StellarClass::Spectral_Unknown);
-        }
-
-        SUBCASE("Packed as V2")
-        {
-            packed = sc.packV2();
-            REQUIRE(u.unpackV2(packed));
-            CHECK_NORMAL_STAR(u, StellarClass::Spectral_Y);
+            u = StellarClass::unpackV1(packed);
+            REQUIRE(u.has_value());
+            REQUIRE(u->getCategory() == StellarClass::Category::Unknown);
+            REQUIRE(u->getSpectralClass() == SpectralClass::Unknown);
         }
     }
 
     SUBCASE("StellarClass::Spectral_Unknown")
     {
-        StellarClass sc(StellarClass::NormalStar,
-                        StellarClass::Spectral_Unknown,
-                        5,
-                        StellarClass::Lum_Ia0);
+        StellarClass sc(SpectralClass::Unknown,
+                        SpectralSubclass::C5,
+                        LuminosityClass::Ia0);
 
         std::uint16_t packed;
-        StellarClass u;
+        std::optional<StellarClass> u;
 
         SUBCASE("Packed as V1")
         {
             packed = sc.packV1();
-            REQUIRE(u.unpackV1(packed));
-            CHECK_NORMAL_STAR(u, StellarClass::Spectral_Unknown);
-        }
-
-        SUBCASE("Packed as V2")
-        {
-            packed = sc.packV2();
-            REQUIRE(u.unpackV2(packed));
-            CHECK_NORMAL_STAR(u, StellarClass::Spectral_Unknown);
+            u = StellarClass::unpackV1(packed);
+            REQUIRE(u.has_value());
+            REQUIRE(u->getCategory() == StellarClass::Category::Unknown);
+            REQUIRE(u->getSpectralClass() == SpectralClass::Unknown);
         }
     }
 
     SUBCASE("StellarClass::Spectral_C")
     {
-        StellarClass sc(StellarClass::NormalStar,
-                        StellarClass::Spectral_C,
-                        5,
-                        StellarClass::Lum_Ia0);
+        StellarClass sc(SpectralClass::C,
+                        SpectralSubclass::C5,
+                        LuminosityClass::Ia0);
 
         std::uint16_t packed;
-        StellarClass u;
+        std::optional<StellarClass> u;
 
         SUBCASE("Packed as V1")
         {
             packed = sc.packV1();
-            REQUIRE(u.unpackV1(packed));
-            CHECK_NORMAL_STAR(u, StellarClass::Spectral_C);
-        }
-
-        SUBCASE("Packed as V2")
-        {
-            packed = sc.packV2();
-            REQUIRE(u.unpackV2(packed));
-            CHECK_NORMAL_STAR(u, StellarClass::Spectral_C);
+            u = StellarClass::unpackV1(packed);
+            REQUIRE(u.has_value());
+            CHECK_NORMAL_STAR(*u, SpectralClass::C);
         }
     }
 
     SUBCASE("StellarClass::Spectral_L")
     {
-        StellarClass sc(StellarClass::NormalStar,
-                        StellarClass::Spectral_L,
-                        5,
-                        StellarClass::Lum_Ia0);
+        StellarClass sc(SpectralClass::L,
+                        SpectralSubclass::C5,
+                        LuminosityClass::Ia0);
 
         std::uint16_t packed;
-        StellarClass u;
+        std::optional<StellarClass> u;
 
         SUBCASE("Packed as V1")
         {
             packed = sc.packV1();
-            REQUIRE(u.unpackV1(packed));
-            CHECK_NORMAL_STAR(u, StellarClass::Spectral_L);
-        }
-
-        SUBCASE("Packed as V2")
-        {
-            packed = sc.packV2();
-            REQUIRE(u.unpackV2(packed));
-            CHECK_NORMAL_STAR(u, StellarClass::Spectral_L);
+            u = StellarClass::unpackV1(packed);
+            REQUIRE(u.has_value());
+            CHECK_NORMAL_STAR(*u, SpectralClass::L);
         }
     }
 
 
     SUBCASE("StellarClass::Spectral_T")
     {
-        StellarClass sc(StellarClass::NormalStar,
-                        StellarClass::Spectral_T,
-                        5,
-                        StellarClass::Lum_Ia0);
+        StellarClass sc(SpectralClass::T,
+                        SpectralSubclass::C5,
+                        LuminosityClass::Ia0);
 
         std::uint16_t packed;
-        StellarClass u;
+        std::optional<StellarClass> u;
 
         SUBCASE("Packed as V1")
         {
             packed = sc.packV1();
-            REQUIRE(u.unpackV1(packed));
-            CHECK_NORMAL_STAR(u, StellarClass::Spectral_T);
-        }
-
-        SUBCASE("Packed as V2")
-        {
-            packed = sc.packV2();
-            REQUIRE(u.unpackV2(packed));
-            CHECK_NORMAL_STAR(u, StellarClass::Spectral_T);
+            u = StellarClass::unpackV1(packed);
+            REQUIRE(u.has_value());
+            CHECK_NORMAL_STAR(*u, SpectralClass::T);
         }
     }
 
     SUBCASE("StellarClass::Spectral_DO")
     {
-        StellarClass sc(StellarClass::WhiteDwarf,
-                        StellarClass::Spectral_DO,
-                        5,
-                        StellarClass::Lum_Ia0);
+        StellarClass sc(SpectralClass::DO,
+                        SpectralSubclass::C5,
+                        LuminosityClass::Ia0);
 
         std::uint16_t packed;
-        StellarClass u;
+        std::optional<StellarClass> u;
 
         SUBCASE("Packed as V1")
         {
             packed = sc.packV1();
-            REQUIRE(u.unpackV1(packed));
-            CHECK_WHITE_DWARF(u, StellarClass::Spectral_DO);
-        }
-
-        SUBCASE("Packed as V2")
-        {
-            packed = sc.packV2();
-            REQUIRE(u.unpackV2(packed));
-            CHECK_WHITE_DWARF(u, StellarClass::Spectral_DO);
+            u = StellarClass::unpackV1(packed);
+            REQUIRE(u.has_value());
+            CHECK_WHITE_DWARF(*u, SpectralClass::DO);
         }
     }
 }
@@ -202,64 +166,64 @@ TEST_CASE("StellarClass parsing")
     SUBCASE("Luminosity class I-a0")
     {
         StellarClass sc = StellarClass::parse("A9I-a0");
-        REQUIRE(sc.getStarType() == StellarClass::NormalStar);
-        REQUIRE(sc.getSpectralClass() == StellarClass::Spectral_A);
-        REQUIRE(sc.getSubclass() == 9);
-        REQUIRE(sc.getLuminosityClass() == StellarClass::Lum_Ia0);
+        REQUIRE(sc.getCategory() == StellarClass::Category::Normal);
+        REQUIRE(sc.getSpectralClass() == SpectralClass::A);
+        REQUIRE(sc.getSubclass() == SpectralSubclass::C9);
+        REQUIRE(sc.getLuminosityClass() == LuminosityClass::Ia0);
     }
 
     SUBCASE("Luminosity class Ia-0")
     {
         StellarClass sc = StellarClass::parse("K Ia-0");
-        REQUIRE(sc.getStarType() == StellarClass::NormalStar);
-        REQUIRE(sc.getSpectralClass() == StellarClass::Spectral_K);
-        REQUIRE(sc.getSubclass() == StellarClass::Subclass_Unknown);
-        REQUIRE(sc.getLuminosityClass() == StellarClass::Lum_Ia0);
+        REQUIRE(sc.getCategory() == StellarClass::Category::Normal);
+        REQUIRE(sc.getSpectralClass() == SpectralClass::K);
+        REQUIRE(sc.getSubclass() == SpectralSubclass::Unknown);
+        REQUIRE(sc.getLuminosityClass() == LuminosityClass::Ia0);
     }
 
     SUBCASE("Luminosity class Ia0")
     {
         StellarClass sc = StellarClass::parse("M3Ia0");
-        REQUIRE(sc.getStarType() == StellarClass::NormalStar);
-        REQUIRE(sc.getSpectralClass() == StellarClass::Spectral_M);
-        REQUIRE(sc.getSubclass() == 3);
-        REQUIRE(sc.getLuminosityClass() == StellarClass::Lum_Ia0);
+        REQUIRE(sc.getCategory() == StellarClass::Category::Normal);
+        REQUIRE(sc.getSpectralClass() == SpectralClass::M);
+        REQUIRE(sc.getSubclass() == SpectralSubclass::C3);
+        REQUIRE(sc.getLuminosityClass() == LuminosityClass::Ia0);
     }
 
     SUBCASE("Luminosity class Ia")
     {
         StellarClass sc = StellarClass::parse("F7Ia");
-        REQUIRE(sc.getStarType() == StellarClass::NormalStar);
-        REQUIRE(sc.getSpectralClass() == StellarClass::Spectral_F);
-        REQUIRE(sc.getSubclass() == 7);
-        REQUIRE(sc.getLuminosityClass() == StellarClass::Lum_Ia);
+        REQUIRE(sc.getCategory() == StellarClass::Category::Normal);
+        REQUIRE(sc.getSpectralClass() == SpectralClass::F);
+        REQUIRE(sc.getSubclass() == SpectralSubclass::C7);
+        REQUIRE(sc.getLuminosityClass() == LuminosityClass::Ia);
     }
 
     SUBCASE("Luminosity class I-a")
     {
         StellarClass sc = StellarClass::parse("G4 I-a");
-        REQUIRE(sc.getStarType() == StellarClass::NormalStar);
-        REQUIRE(sc.getSpectralClass() == StellarClass::Spectral_G);
-        REQUIRE(sc.getSubclass() == 4);
-        REQUIRE(sc.getLuminosityClass() == StellarClass::Lum_Ia);
+        REQUIRE(sc.getCategory() == StellarClass::Category::Normal);
+        REQUIRE(sc.getSpectralClass() == SpectralClass::G);
+        REQUIRE(sc.getSubclass() == SpectralSubclass::C4);
+        REQUIRE(sc.getLuminosityClass() == LuminosityClass::Ia);
     }
 
     SUBCASE("Luminosity class Ib")
     {
         StellarClass sc = StellarClass::parse("B6 Ib");
-        REQUIRE(sc.getStarType() == StellarClass::NormalStar);
-        REQUIRE(sc.getSpectralClass() == StellarClass::Spectral_B);
-        REQUIRE(sc.getSubclass() == 6);
-        REQUIRE(sc.getLuminosityClass() == StellarClass::Lum_Ib);
+        REQUIRE(sc.getCategory() == StellarClass::Category::Normal);
+        REQUIRE(sc.getSpectralClass() == SpectralClass::B);
+        REQUIRE(sc.getSubclass() == SpectralSubclass::C6);
+        REQUIRE(sc.getLuminosityClass() == LuminosityClass::Ib);
     }
 
     SUBCASE("Luminosity class I-b")
     {
         StellarClass sc = StellarClass::parse("O5I-b");
-        REQUIRE(sc.getStarType() == StellarClass::NormalStar);
-        REQUIRE(sc.getSpectralClass() == StellarClass::Spectral_O);
-        REQUIRE(sc.getSubclass() == 5);
-        REQUIRE(sc.getLuminosityClass() == StellarClass::Lum_Ib);
+        REQUIRE(sc.getCategory() == StellarClass::Category::Normal);
+        REQUIRE(sc.getSpectralClass() == SpectralClass::O);
+        REQUIRE(sc.getSubclass() == SpectralSubclass::C5);
+        REQUIRE(sc.getLuminosityClass() == LuminosityClass::Ib);
     }
 }
 

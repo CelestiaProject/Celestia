@@ -7,561 +7,521 @@
 // as published by the Free Software Foundation; either version 2
 // of the License, or (at your option) any later version.
 
-#include <cassert>
-#include <cctype>
-
 #include "stellarclass.h"
+
+#include <algorithm>
+#include <array>
+#include <cassert>
+#include <cstddef>
+#include <iterator>
+#include <utility>
+#include <variant>
+
+#include <celutil/gettext.h>
+
+using namespace std::string_view_literals;
+
+namespace celestia::engine
+{
 
 namespace
 {
 
-enum class ParseState
+SpectralClass
+parseWhiteDwarf(std::string_view& st)
 {
-    Begin,
-    End,
-    NormalStar,
-    WolfRayetType,
-    NormalStarClass,
-    NormalStarSubclass,
-    NormalStarSubclassDecimal,
-    NormalStarSubclassFinal,
-    LumClassBegin,
-    LumClassI,
-    LumClassII,
-    LumClassV,
-    LumClassIdash,
-    LumClassIa,
-    LumClassIdasha,
-    WDType,
-    WDExtendedType,
-    WDSubclass,
-    SubdwarfPrefix,
-};
+    if (st.empty())
+        return SpectralClass::D;
+
+    constexpr std::array wdTypeMap
+    {
+        std::make_pair('A', SpectralClass::DA),
+        std::make_pair('B', SpectralClass::DB),
+        std::make_pair('C', SpectralClass::DC),
+        std::make_pair('O', SpectralClass::DO),
+        std::make_pair('Q', SpectralClass::DQ),
+        std::make_pair('X', SpectralClass::DX),
+        std::make_pair('Z', SpectralClass::DZ),
+    };
+
+    auto it = std::ranges::find(wdTypeMap, st[0], [](const auto& m) { return m.first; });
+    if (it == wdTypeMap.end())
+        return SpectralClass::D;
+
+    auto result = it->second;
+    st.remove_prefix(1);
+    if (st.empty())
+        return result;
+
+    // allow white dwarf subtypes (currently ignored)
+    if (constexpr auto wdSubTypes = "ABCOQZXVPHE"sv;
+        wdSubTypes.find(st[0]) != std::string_view::npos)
+    {
+        st.remove_prefix(1);
+    }
+
+    return result;
+}
+
+unsigned int
+parseRoman(std::string_view& st)
+{
+    unsigned int result = 0;
+    while (!st.empty())
+    {
+        switch (st[0])
+        {
+        case 'I':
+            ++result;
+            st.remove_prefix(1);
+            if (result == 3 || result == 6)
+                return result;
+            break;
+
+        case 'V':
+            switch (result)
+            {
+            case 0: st.remove_prefix(1); result = 5; break;
+            case 1: st.remove_prefix(1); return 4;
+            default: return result;
+            }
+            break;
+
+        default:
+            return result;
+        }
+    }
+
+    return result;
+}
 
 } // end unnamed namespace
-
 
 std::uint16_t
 StellarClass::packV1() const
 {
-    // StarDB Ver. 0x0100 doesn't support Spectral_Y/WO.
-    // Classes following Spectral_Y are shifted by 2.
-    // Classes following Spectral_WO are shifted by 1.
+    constexpr std::uint16_t unknownV1 = 0x0ca8;
+    constexpr std::array<std::int8_t, static_cast<std::size_t>(SpectralClass::_Count)> spectralTypeMap
+    {
+        -1,   // Unknown
+        0x00, // O
+        0x01, // B
+        0x02, // A
+        0x03, // F
+        0x04, // G
+        0x05, // K
+        0x06, // M
+        0x0d, // L
+        0x0e, // T
+        -1,   // Y - not supported
+        0x08, // S
+        0x0f, // C
+        0x07, // R
+        0x09, // N
+        -1,   // WO - not supported
+        0x0a, // WC
+        0x0b, // WN
+        0x16, // D
+        0x10, // DA
+        0x11, // DB
+        0x12, // DC
+        0x13, // DO
+        0x14, // DQ
+        0x17, // DX
+        0x15, // DZ
+        0x20, // NeutronStar
+        0x30, // BlackHole
+        -1,   // Barycenter - not supported
+    };
+
     std::uint16_t sc;
-    if (specClass > SpectralClass::Spectral_Y)
-        sc = (std::uint16_t) specClass - 2;
-    else if (specClass == SpectralClass::Spectral_Y)
-        sc = (std::uint16_t) SpectralClass::Spectral_WO; // WO uses value Unknown used
-    else if (specClass > SpectralClass::Spectral_WO)
-        sc = (std::uint16_t) specClass - 1;
+    if (auto highByte = spectralTypeMap[static_cast<std::size_t>(m_spectralClass)]; highByte >= 0)
+        sc = static_cast<std::uint16_t>(highByte << 8); //NOSONAR(cpp:S6022)
     else
-        sc = (std::uint16_t) specClass;
+        return unknownV1;
 
-    return (((std::uint16_t) starType << 12) |
-           (((std::uint16_t) sc & 0x0f) << 8) |
-           ((std::uint16_t) subclass << 4) |
-           ((std::uint16_t) lumClass));
+    if (m_spectralClass >= SpectralClass::_FirstExotic)
+        return sc;
+
+    if (m_subclass >= SpectralSubclass::_Count)
+    {
+        assert(0);
+        return unknownV1;
+    }
+
+    sc |= static_cast<std::uint16_t>(m_subclass) << 4;
+    if (m_spectralClass >= SpectralClass::_FirstWhiteDwarf)
+        return sc;
+
+    if (m_luminosityClass >= LuminosityClass::_Count)
+    {
+        assert(0);
+        return unknownV1;
+    }
+
+    sc |= static_cast<std::uint16_t>(m_luminosityClass);
+    return sc;
 }
 
-
-std::uint16_t
-StellarClass::packV2() const
-{
-    std::uint16_t sc = (starType == StellarClass::WhiteDwarf ? specClass - 2 : specClass);
-
-    return (((std::uint16_t) starType         << 13) |
-           (((std::uint16_t) sc       & 0x1f) << 8)  |
-           (((std::uint16_t) subclass & 0x0f) << 4)  |
-           ((std::uint16_t)  lumClass & 0x0f));
-}
-
-
-bool
+std::optional<StellarClass>
 StellarClass::unpackV1(std::uint16_t st)
 {
-    starType = static_cast<StellarClass::StarType>(st >> 12);
+    auto spectralClass = SpectralClass::Unknown;
+    auto subclass = SpectralSubclass::Unknown;
+    auto luminosityClass = LuminosityClass::Unknown;
 
-    switch (starType)
+    switch (st >> 12)
     {
-    case NormalStar:
-        specClass = static_cast<SpectralClass>(st >> 8 & 0xf);
-        // StarDB Ver. 0x0100 doesn't support Spectral_Y & Spectral_WO
-        // 0x0100                   0x0200
-        // Spectral_Unknown = 12    Spectral_WO      = 12
-        // Spectral_L       = 13    Spectral_Unknown = 13
-        // Spectral_T       = 14    Spectral_L     = 14
-        // Spectral_C       = 15    Spectral_T     = 15
-        //                          Spectral_Y     = 16
-        //                          Spectral_C     = 17
-        switch (specClass)
+    case 0: // Normal star
         {
-        case SpectralClass::Spectral_WO:
-            specClass = SpectralClass::Spectral_Unknown;
-            break;
-        case SpectralClass::Spectral_Unknown:
-            specClass = SpectralClass::Spectral_L;
-            break;
-        case SpectralClass::Spectral_L:
-            specClass = SpectralClass::Spectral_T;
-            break;
-        case SpectralClass::Spectral_T:
-            specClass = SpectralClass::Spectral_C;
-            break;
+            constexpr std::array<SpectralClass, 16> normalStarMap
+            {
+                SpectralClass::O, SpectralClass::B, SpectralClass::A, SpectralClass::F,
+                SpectralClass::G, SpectralClass::K, SpectralClass::M, SpectralClass::R,
+                SpectralClass::S, SpectralClass::N, SpectralClass::WC, SpectralClass::WN,
+                SpectralClass::Unknown, SpectralClass::L, SpectralClass::T, SpectralClass::C,
+            };
+
+            spectralClass = normalStarMap[(st >> 8) & 0xf];
+
+            if (auto subClassId = (st >> 4) & 0xf; subClassId < static_cast<int>(SpectralSubclass::_Count))
+                subclass = static_cast<SpectralSubclass>(subClassId);
+            else
+                return std::nullopt;
+
+            if (auto luminosityClassId = st & 0xf; luminosityClassId < static_cast<int>(LuminosityClass::_Count))
+                luminosityClass = static_cast<LuminosityClass>(luminosityClassId);
+            else
+                return std::nullopt;
+        }
+        break;
+
+    case 1: // White dwarf
+        {
+            constexpr std::array<SpectralClass, 8> whiteDwarfMap
+            {
+                SpectralClass::DA, SpectralClass::DB, SpectralClass::DC, SpectralClass::DO,
+                SpectralClass::DQ, SpectralClass::DZ, SpectralClass::D, SpectralClass::DX,
+            };
+
+            if (auto spectralClassId = (st >> 8) & 0xf; spectralClassId < whiteDwarfMap.size())
+                spectralClass = whiteDwarfMap[spectralClassId];
+            else
+                return std::nullopt;
+
+            if (auto subClassId = (st >> 4) & 0xf; subClassId < static_cast<int>(SpectralSubclass::_Count))
+                subclass = static_cast<SpectralSubclass>(subClassId);
+            else
+                return std::nullopt;
+        }
+        break;
+
+    case 2: // Neutron star
+        spectralClass = SpectralClass::NeutronStar;
+        break;
+
+    case 3: // Black hole
+        spectralClass = SpectralClass::BlackHole;
+        break;
+
+    default:
+        return std::nullopt;
+    }
+
+    return StellarClass(spectralClass, subclass, luminosityClass);
+}
+
+SpectralClass
+StellarClass::parseSpectralClass(std::string_view& st, bool hasLuminosityPrefix)
+{
+    if (st.empty())
+        return SpectralClass::Unknown;
+
+    if (!hasLuminosityPrefix)
+    {
+        // white dwarfs and exotic star types cannot have luminosity prefixes
+        switch (st[0])
+        {
+        case '?': st.remove_prefix(1); return SpectralClass::Unknown;
+        case 'D': st.remove_prefix(1); return parseWhiteDwarf(st);
+        case 'Q': st.remove_prefix(1); return SpectralClass::NeutronStar;
+        case 'X': st.remove_prefix(1); return SpectralClass::BlackHole;
         default: break;
         }
-        subclass = st >> 4 & 0xf;
-        lumClass = static_cast<LuminosityClass>(st & 0xf);
-        break;
-    case WhiteDwarf:
-        if ((st >> 8 & 0xf) >= WDClassCount)
-            return false;
-        specClass = static_cast<SpectralClass>((st >> 8 & 0xf) + FirstWDClass);
-        subclass = st >> 4 & 0xf;
-        lumClass = Lum_Unknown;
-        break;
-    case NeutronStar:
-    case BlackHole:
-        specClass = Spectral_Unknown;
-        subclass = Subclass_Unknown;
-        lumClass = Lum_Unknown;
-        break;
-    default:
-        return false;
     }
 
-    return true;
-}
-
-
-bool
-StellarClass::unpackV2(std::uint16_t st)
-{
-    starType = static_cast<StellarClass::StarType>(st >> 13);
-
-    switch (starType)
+    constexpr std::array spectralTypeMap
     {
-    case NormalStar:
-        specClass = static_cast<SpectralClass>(st >> 8 & 0x1f);
-        subclass = st >> 4 & 0xf;
-        lumClass = static_cast<LuminosityClass>(st & 0xf);
-        break;
-    case WhiteDwarf:
-        if ((st >> 8 & 0xf) >= WDClassCount)
-            return false;
-        specClass = static_cast<SpectralClass>((st >> 8 & 0xf) + FirstWDClass);
-        subclass = st >> 4 & 0xf;
-        lumClass = Lum_Unknown;
-        break;
-    case NeutronStar:
-    case BlackHole:
-        specClass = Spectral_Unknown;
-        subclass = Subclass_Unknown;
-        lumClass = Lum_Unknown;
-        break;
-    default:
-        return false;
+        std::make_pair('O', SpectralClass::O),
+        std::make_pair('B', SpectralClass::B),
+        std::make_pair('A', SpectralClass::A),
+        std::make_pair('F', SpectralClass::F),
+        std::make_pair('G', SpectralClass::G),
+        std::make_pair('K', SpectralClass::K),
+        std::make_pair('M', SpectralClass::M),
+        std::make_pair('L', SpectralClass::L),
+        std::make_pair('T', SpectralClass::T),
+        std::make_pair('Y', SpectralClass::Y),
+        std::make_pair('S', SpectralClass::S),
+        std::make_pair('C', SpectralClass::C),
+        std::make_pair('R', SpectralClass::R),
+        std::make_pair('N', SpectralClass::N),
+        std::make_pair('W', SpectralClass::WC),
+    };
+
+    auto it = std::ranges::find(spectralTypeMap, st[0], [](const auto& m) { return m.first; });
+    if (it == spectralTypeMap.end())
+        return SpectralClass::Unknown;
+
+    auto result = it->second;
+    st.remove_prefix(1);
+    if (result == SpectralClass::WC && !st.empty())
+    {
+        switch (st[0])
+        {
+        case 'C': st.remove_prefix(1); return SpectralClass::WC;
+        case 'N': st.remove_prefix(1); return SpectralClass::WN;
+        case 'O': st.remove_prefix(1); return SpectralClass::WO;
+        default: break;
+        }
     }
 
-    return true;
+    return result;
 }
 
-// The following code implements a state machine for parsing spectral
-// types.  It is a very forgiving parser, returning unknown for any of the
-// spectral type fields it can't find, and silently ignoring any extra
-// characters in the spectral type.  The parser is written this way because
-// the spectral type strings from the Hipparcos catalog are quite irregular.
+SpectralSubclass
+StellarClass::parseSubclass(std::string_view& st, bool allowDecimal)
+{
+    if (st.empty() || st[0] < '0' || st[0] > '9')
+        return SpectralSubclass::Unknown;
+
+    auto result = static_cast<SpectralSubclass>(st[0] - '0');
+    st.remove_prefix(1);
+    if (!allowDecimal || st.size() < 2)
+        return result;
+
+    // we allow a single digit decimal subclass to be present
+    if (st[0] == '.' && (st[1] >= '0' && st[1] <= '9'))
+        st.remove_prefix(2);
+
+    return result;
+}
+
+LuminosityClass
+StellarClass::parseLuminosityPrefix(std::string_view& st)
+{
+    if (st.starts_with("sd"sv))
+    {
+        st.remove_prefix(2);
+        return LuminosityClass::VI;
+    }
+    else if (st.starts_with('d'))
+    {
+        st.remove_prefix(1);
+        return LuminosityClass::V;
+    }
+
+    return LuminosityClass::Unknown;
+}
+
+LuminosityClass
+StellarClass::parseLuminosityClass(std::string_view& st, bool allowCompatibilityNames)
+{
+    if (st.empty())
+        return LuminosityClass::Unknown;
+
+    constexpr std::array romanMap
+    {
+        LuminosityClass::Unknown,
+        LuminosityClass::Ib,
+        LuminosityClass::II,
+        LuminosityClass::III,
+        LuminosityClass::IV,
+        LuminosityClass::V,
+        LuminosityClass::VI,
+    };
+
+    unsigned int roman = parseRoman(st);
+    assert(roman < romanMap.size());
+    LuminosityClass result = romanMap[roman];
+    if (result == LuminosityClass::Unknown || st.empty())
+        return result;
+
+    // Consume the luminosity subclasses a and b.
+    switch (st[0])
+    {
+    case 'a':
+        st.remove_prefix(1);
+        if (result == LuminosityClass::Ib)
+        {
+            if (st.starts_with("-0"sv))
+            {
+                st.remove_prefix(2);
+                return LuminosityClass::Ia0;
+            }
+            else if (st.starts_with('0'))
+            {
+                st.remove_prefix(1);
+                return LuminosityClass::Ia0;
+            }
+
+            return LuminosityClass::Ia;
+        }
+
+        return result;
+
+    case 'b':
+        st.remove_prefix(1);
+        return result;
+
+    case '-':
+        if (allowCompatibilityNames && result == LuminosityClass::Ib)
+        {
+            // Support original Celestia spellings I-a, I-a0, I-b
+            constexpr std::array compatibilityNames
+            {
+                std::make_pair("-a0"sv, LuminosityClass::Ia0),
+                std::make_pair("-a"sv, LuminosityClass::Ia),
+                std::make_pair("-b"sv, LuminosityClass::Ib),
+            };
+
+            static_assert(std::ranges::is_sorted(compatibilityNames, std::ranges::greater{}, [](const auto& c) { return c.first.size(); }));
+
+            auto it = std::ranges::find_if(compatibilityNames, [&st](const auto& c) { return st.starts_with(c.first); });
+            if (it != compatibilityNames.end())
+            {
+                st.remove_prefix(it->first.size());
+                return it->second;
+            }
+        }
+        [[fallthrough]];
+
+    default:
+        return result;
+    }
+}
+
+// The following code implements a parser for spectral types. It is a very
+// forgiving parser, returning unknown for any of the spectral type fields
+// it can't find, and silently ignoring any extra characters in the spectral
+// type.  The parser is written this way because the spectral type strings
+// from the Hipparcos catalog are quite irregular.
 StellarClass
 StellarClass::parse(std::string_view st)
 {
-    std::uint32_t i = 0;
-    auto state = ParseState::Begin;
-    StellarClass::StarType starType = StellarClass::NormalStar;
-    StellarClass::SpectralClass specClass = StellarClass::Spectral_Unknown;
-    StellarClass::LuminosityClass lumClass = StellarClass::Lum_Unknown;
-    unsigned int subclass = StellarClass::Subclass_Unknown;
+    if (st.empty())
+        return {};
 
-    while (state != ParseState::End)
+    auto luminosityClass = parseLuminosityPrefix(st);
+    auto spectralClass = parseSpectralClass(st, luminosityClass != LuminosityClass::Unknown);
+    if (spectralClass < SpectralClass::_FirstNormal || spectralClass >= SpectralClass::_FirstExotic)
+        return StellarClass(spectralClass);
+
+    auto subClass = parseSubclass(st, true);
+    if (luminosityClass != LuminosityClass::Unknown)
+        return StellarClass(spectralClass, subClass, luminosityClass);
+
+    if (auto pos = st.find_first_not_of(' '); pos == std::string_view::npos)
+        return StellarClass(spectralClass, subClass);
+    else
+        st.remove_prefix(pos);
+
+    luminosityClass = parseLuminosityClass(st, true);
+    return StellarClass(spectralClass, subClass, luminosityClass);
+}
+
+} // end namespace celestia::engine
+
+fmt::format_context::iterator
+fmt::formatter<celestia::engine::StellarClass>::format(const celestia::engine::StellarClass& stellarClass,
+                                                       fmt::format_context& ctx) const
+{
+    using namespace celestia::engine;
+    auto result = ctx.out();
+
+    auto spectralClass = stellarClass.getSpectralClass();
+    assert(spectralClass < SpectralClass::_Count);
+    if (m_display)
     {
-        char c;
-        if (i < st.length())
-            c = st[i];
-        else
-            c = '\0';
-
-        switch (state)
+        switch (spectralClass)
         {
-        case ParseState::Begin:
-            switch (c)
-            {
-            case 'Q':
-                starType = StellarClass::NeutronStar;
-                state = ParseState::End;
-                break;
-            case 'X':
-                starType = StellarClass::BlackHole;
-                state = ParseState::End;
-                break;
-            case 'D':
-                starType = StellarClass::WhiteDwarf;
-                specClass = StellarClass::Spectral_D;
-                state = ParseState::WDType;
-                i++;
-                break;
-            case 's':
-                // Hipparcos uses sd prefix for stars with luminosity
-                // class VI ('subdwarfs')
-                state = ParseState::SubdwarfPrefix;
-                i++;
-                break;
-            case '?':
-                state = ParseState::End;
-                break;
-            default:
-                state = ParseState::NormalStarClass;
-                break;
-            }
-            break;
-
-        case ParseState::WolfRayetType:
-            switch (c)
-            {
-            case 'C':
-                specClass = StellarClass::Spectral_WC;
-                state = ParseState::NormalStarSubclass;
-                i++;
-                break;
-            case 'N':
-                specClass = StellarClass::Spectral_WN;
-                state = ParseState::NormalStarSubclass;
-                i++;
-                break;
-            case 'O':
-                specClass = StellarClass::Spectral_WO;
-                state = ParseState::NormalStarSubclass;
-                i++;
-                break;
-            default:
-                specClass = StellarClass::Spectral_WC;
-                state = ParseState::NormalStarSubclass;
-                break;
-            }
-            break;
-
-        case ParseState::SubdwarfPrefix:
-            if (c == 'd')
-            {
-                lumClass = StellarClass::Lum_VI;
-                state = ParseState::NormalStarClass;
-                i++;
-                break;
-            }
-            else
-            {
-                state = ParseState::End;
-            }
-            break;
-
-        case ParseState::NormalStarClass:
-            switch (c)
-            {
-            case 'W':
-                state = ParseState::WolfRayetType;
-                break;
-            case 'O':
-                specClass = StellarClass::Spectral_O;
-                state = ParseState::NormalStarSubclass;
-                break;
-            case 'B':
-                specClass = StellarClass::Spectral_B;
-                state = ParseState::NormalStarSubclass;
-                break;
-            case 'A':
-                specClass = StellarClass::Spectral_A;
-                state = ParseState::NormalStarSubclass;
-                break;
-            case 'F':
-                specClass = StellarClass::Spectral_F;
-                state = ParseState::NormalStarSubclass;
-                break;
-            case 'G':
-                specClass = StellarClass::Spectral_G;
-                state = ParseState::NormalStarSubclass;
-                break;
-            case 'K':
-                specClass = StellarClass::Spectral_K;
-                state = ParseState::NormalStarSubclass;
-                break;
-            case 'M':
-                specClass = StellarClass::Spectral_M;
-                state = ParseState::NormalStarSubclass;
-                break;
-            case 'R':
-                specClass = StellarClass::Spectral_R;
-                state = ParseState::NormalStarSubclass;
-                break;
-            case 'S':
-                specClass = StellarClass::Spectral_S;
-                state = ParseState::NormalStarSubclass;
-                break;
-            case 'N':
-                specClass = StellarClass::Spectral_N;
-                state = ParseState::NormalStarSubclass;
-                break;
-            case 'L':
-                specClass = StellarClass::Spectral_L;
-                state = ParseState::NormalStarSubclass;
-                break;
-            case 'T':
-                specClass = StellarClass::Spectral_T;
-                state = ParseState::NormalStarSubclass;
-                break;
-            case 'Y':
-                specClass = StellarClass::Spectral_Y;
-                state = ParseState::NormalStarSubclass;
-                break;
-            case 'C':
-                specClass = StellarClass::Spectral_C;
-                state = ParseState::NormalStarSubclass;
-                break;
-            default:
-                state = ParseState::End;
-                break;
-            }
-            i++;
-            break;
-
-        case ParseState::NormalStarSubclass:
-            if (std::isdigit(static_cast<unsigned char>(c)))
-            {
-                subclass = (unsigned int) c - (unsigned int) '0';
-                state = ParseState::NormalStarSubclassDecimal;
-                i++;
-            }
-            else
-            {
-                state = ParseState::LumClassBegin;
-            }
-            break;
-
-        case ParseState::NormalStarSubclassDecimal:
-            if (c == '.')
-            {
-                state = ParseState::NormalStarSubclassFinal;
-                i++;
-            }
-            else
-            {
-                state = ParseState::LumClassBegin;
-            }
-            break;
-
-        case ParseState::NormalStarSubclassFinal:
-            if (std::isdigit(static_cast<unsigned char>(c)))
-                state = ParseState::LumClassBegin;
-            else
-                state = ParseState::End;
-            i++;
-            break;
-
-        case ParseState::LumClassBegin:
-            switch (c)
-            {
-            case 'I':
-                state = ParseState::LumClassI;
-                break;
-            case 'V':
-                state = ParseState::LumClassV;
-                break;
-            case ' ':
-                break;
-            default:
-                state = ParseState::End;
-                break;
-            }
-            i++;
-            break;
-
-        case ParseState::LumClassI:
-            switch (c)
-            {
-            case 'I':
-                state = ParseState::LumClassII;
-                break;
-            case 'V':
-                lumClass = StellarClass::Lum_IV;
-                state = ParseState::End;
-                break;
-            case 'a':
-                state = ParseState::LumClassIa;
-                break;
-            case 'b':
-                lumClass = StellarClass::Lum_Ib;
-                state = ParseState::End;
-                break;
-            case '-':
-                state = ParseState::LumClassIdash;
-                break;
-            default:
-                lumClass = StellarClass::Lum_Ib;
-                state = ParseState::End;
-                break;
-            }
-            i++;
-            break;
-
-        case ParseState::LumClassII:
-            switch (c)
-            {
-            case 'I':
-                lumClass = StellarClass::Lum_III;
-                state = ParseState::End;
-                break;
-            default:
-                lumClass = StellarClass::Lum_II;
-                state = ParseState::End;
-                break;
-            }
-            break;
-
-        case ParseState::LumClassIdash:
-            switch (c)
-            {
-            case 'a':
-                state = ParseState::LumClassIdasha;
-                i++;
-                break;
-            case 'b':
-                lumClass = StellarClass::Lum_Ib;
-                state = ParseState::End;
-                break;
-            default:
-                lumClass = StellarClass::Lum_Ib;
-                state = ParseState::End;
-                break;
-            }
-            break;
-
-        case ParseState::LumClassIa:
-            switch (c)
-            {
-            case '0':
-                lumClass = StellarClass::Lum_Ia0;
-                state = ParseState::End;
-                break;
-            case '-':
-                state = ParseState::LumClassIdasha;
-                i++;
-                break;
-            default:
-                lumClass = StellarClass::Lum_Ia;
-                state = ParseState::End;
-                break;
-            }
-            break;
-
-        case ParseState::LumClassIdasha:
-            switch (c)
-            {
-            case '0':
-                lumClass = StellarClass::Lum_Ia0;
-                state = ParseState::End;
-                break;
-            default:
-                lumClass = StellarClass::Lum_Ia;
-                state = ParseState::End;
-                break;
-            }
-            break;
-
-        case ParseState::LumClassV:
-            switch (c)
-            {
-            case 'I':
-                lumClass = StellarClass::Lum_VI;
-                state = ParseState::End;
-                break;
-            default:
-                lumClass = StellarClass::Lum_V;
-                state = ParseState::End;
-                break;
-            }
-            break;
-
-        case ParseState::WDType:
-            switch (c)
-            {
-            case 'A':
-                specClass = StellarClass::Spectral_DA;
-                i++;
-                break;
-            case 'B':
-                specClass = StellarClass::Spectral_DB;
-                i++;
-                break;
-            case 'C':
-                specClass = StellarClass::Spectral_DC;
-                i++;
-                break;
-            case 'O':
-                specClass = StellarClass::Spectral_DO;
-                i++;
-                break;
-            case 'Q':
-                specClass = StellarClass::Spectral_DQ;
-                i++;
-                break;
-            case 'X':
-                specClass = StellarClass::Spectral_DX;
-                i++;
-                break;
-            case 'Z':
-                specClass = StellarClass::Spectral_DZ;
-                i++;
-                break;
-            default:
-                specClass = StellarClass::Spectral_D;
-                break;
-            }
-            state = ParseState::WDExtendedType;
-            break;
-
-        case ParseState::WDExtendedType:
-            switch (c)
-            {
-            case 'A':
-            case 'B':
-            case 'C':
-            case 'O':
-            case 'Q':
-            case 'Z':
-            case 'X':
-            case 'V': // variable
-            case 'P': // magnetic stars with polarized light
-            case 'H': // magnetic stars without polarized light
-            case 'E': // emission lines
-                i++;
-                break;
-            default:
-                state = ParseState::WDSubclass;
-                break;
-            }
-            break;
-
-        case ParseState::WDSubclass:
-            if (std::isdigit(static_cast<unsigned char>(c)))
-            {
-                subclass = (unsigned int) c - (unsigned int) '0';
-                i++;
-            }
-            state = ParseState::End;
-            break;
-
-        default:
-            assert(0);
-            state = ParseState::End;
-            break;
+        case SpectralClass::NeutronStar: return fmt::format_to(result, "{}", _("Neutron star"));
+        case SpectralClass::BlackHole: return fmt::format_to(result, "{}", _("Black hole"));
+        case SpectralClass::Barycenter: return fmt::format_to(result, "{}", _("Barycenter"));
+        default: break;
         }
     }
 
-    return {starType, specClass, subclass, lumClass};
+    constexpr std::array spectralTypeStrings
+    {
+        "?"sv,
+        "O"sv,
+        "B"sv,
+        "A"sv,
+        "F"sv,
+        "G"sv,
+        "K"sv,
+        "M"sv,
+        "L"sv,
+        "T"sv,
+        "Y"sv,
+        "S"sv,
+        "C"sv,
+        "R"sv,
+        "N"sv,
+        "WO"sv,
+        "WC"sv,
+        "WN"sv,
+        "D"sv,
+        "DA"sv,
+        "DB"sv,
+        "DC"sv,
+        "DO"sv,
+        "DQ"sv,
+        "DX"sv,
+        "DZ"sv,
+        "Q"sv,
+        "X"sv,
+        "Bary"sv,
+        "?"sv, // _Count
+    };
+
+    auto luminosityClass = stellarClass.getLuminosityClass();
+    assert(luminosityClass < LuminosityClass::_Count);
+
+    // Hot subdwarfs are prefixed with "sd", while cool subdwarfs use
+    // luminosity class VI, per recommendations in arXiv:0805.2567v1
+    bool hasLuminosityPrefix = false;
+    if (luminosityClass == LuminosityClass::VI &&
+        spectralClass >= SpectralClass::O && spectralClass <= SpectralClass::A)
+    {
+        result = fmt::format_to(result, "sd"sv);
+        hasLuminosityPrefix = true;
+    }
+
+    result = fmt::format_to(result, "{}", spectralTypeStrings[static_cast<std::size_t>(spectralClass)]);
+
+    if (auto subclass = stellarClass.getSubclass(); subclass < SpectralSubclass::Unknown)
+        result = fmt::format_to(result, "{}", static_cast<int>(subclass));
+
+    if (!hasLuminosityPrefix)
+    {
+        constexpr std::array luminosityStrings
+        {
+            "Ia0"sv,
+            "Ia"sv,
+            "Ib"sv,
+            "II"sv,
+            "III"sv,
+            "IV"sv,
+            "V"sv,
+            "VI"sv,
+            ""sv,
+            ""sv, // _Count
+        };
+
+        result = fmt::format_to(result, "{}", luminosityStrings[static_cast<std::size_t>(luminosityClass)]);
+    }
+
+    return result;
 }

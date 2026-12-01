@@ -50,9 +50,10 @@ public:
     {
         StarTextureSet() { starTex.fill(celestia::util::TextureHandle::Invalid); }
 
-        celestia::util::TextureHandle defaultTex{ celestia::util::TextureHandle::Invalid };
-        celestia::util::TextureHandle neutronStarTex{ celestia::util::TextureHandle::Invalid };
-        std::array<celestia::util::TextureHandle, StellarClass::Spectral_Count> starTex;
+        std::array<celestia::util::TextureHandle, static_cast<std::size_t>(celestia::engine::SpectralClass::_FirstWhiteDwarf)> starTex;
+        celestia::util::TextureHandle whiteDwarfTex{celestia::util::TextureHandle::Invalid};
+        celestia::util::TextureHandle neutronStarTex{celestia::util::TextureHandle::Invalid};
+        celestia::util::TextureHandle defaultTex{celestia::util::TextureHandle::Invalid};
     };
 
     ~StarDetails() = default;
@@ -70,7 +71,7 @@ public:
     celestia::util::TextureHandle getTexture() const;
     const celestia::ephem::Orbit* getOrbit() const;
     float getOrbitalRadius() const;
-    const char* getSpectralType() const;
+    celestia::engine::StellarClass getSpectralType() const;
     float getBolometricCorrection() const;
     Star* getOrbitBarycenter() const;
     bool getVisibility() const;
@@ -101,13 +102,12 @@ public:
         KnowTexture  = 0x4,
     };
 
-    static boost::intrusive_ptr<StarDetails> GetStarDetails(const StellarClass&);
-    static boost::intrusive_ptr<StarDetails> GetBarycenterDetails();
+    static boost::intrusive_ptr<StarDetails> GetStarDetails(celestia::engine::StellarClass);
 
     static void SetStarTextures(const StarTextureSet&);
 
 private:
-    StarDetails();
+    StarDetails() = default;
 
     friend class Star;
 
@@ -134,7 +134,7 @@ private:
 
     Knowledge knowledge{ Knowledge::None };
     bool visible{ true };
-    std::array<char, 8> spectralType{ };
+    celestia::engine::StellarClass spectralType;
 
     celestia::util::TextureHandle texture{ celestia::util::TextureHandle::Invalid };
     celestia::engine::GeometryHandle geometry{ celestia::engine::GeometryHandle::Invalid };
@@ -191,10 +191,10 @@ StarDetails::getOrbitalRadius() const
     return orbitalRadius;
 }
 
-inline const char*
+inline celestia::engine::StellarClass
 StarDetails::getSpectralType() const
 {
-    return spectralType.data();
+    return spectralType;
 }
 
 inline float
@@ -231,14 +231,13 @@ inline bool
 StarDetails::hasCorona() const
 {
     // Y dwarfs and T dwarf subclasses 5-9 don't have a corona
-    return spectralType[0] != 'Y' && (spectralType[0] != 'T' || spectralType[1] < '5');
+    return temperature >= 1170;
 }
 
 inline bool
 StarDetails::isBarycenter() const
 {
-    using namespace std::string_view_literals;
-    return spectralType.data() == "Bary"sv;
+    return spectralType.getSpectralClass() == celestia::engine::SpectralClass::Barycenter;
 }
 
 class Star // NOSONAR(cpp:S1448)
@@ -287,7 +286,7 @@ public:
     // Accessor methods that delegate to StarDetails
     float getRadius() const;
     float getTemperature() const;
-    const char* getSpectralType() const;
+    celestia::engine::StellarClass getSpectralType() const;
     float getBolometricMagnitude() const;
     celestia::util::TextureHandle getTexture() const;
     celestia::engine::GeometryHandle getGeometry() const;
@@ -342,7 +341,7 @@ Star::getTemperature() const
     return details->getTemperature();
 }
 
-inline const char*
+inline celestia::engine::StellarClass
 Star::getSpectralType() const
 {
     return details->getSpectralType();

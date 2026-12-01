@@ -17,19 +17,23 @@
 #pragma once
 
 #include <any>
+#include <cstddef>
 #include <cstdint>
-#include <functional>
 #include <limits>
+#include <string_view>
 #include <vector>
 
+#include <boost/container/static_vector.hpp>
 #include <Eigen/Core>
 
 #include <celastro/date.h>
 #include <celutil/flag.h>
 #include "solarsys.h"
+#include "stellarclass.h"
 #include "univcoord.h"
 
 class Star;
+class StarDatabase;
 class Universe;
 
 namespace celestia::engine
@@ -42,6 +46,59 @@ struct StarBrowserRecord
     float distance{ std::numeric_limits<float>::max() };
     float appMag{ std::numeric_limits<float>::max() };
     std::any userData;
+};
+
+class SpectralTypeFilter
+{
+public:
+    bool filter(const Star&) const;
+    bool parse(std::string_view);
+
+private:
+    static constexpr std::size_t MaxFilters = 8;
+
+    struct Parser;
+
+    enum class Operation : std::uint8_t
+    {
+        None,
+        Equal,
+        Less,
+        LessEqual,
+        Greater,
+        GreaterEqual,
+        Range,
+    };
+
+    struct SpectralFilter
+    {
+        bool filter(SpectralClass, SpectralSubclass) const;
+
+        Operation operation{ Operation::None };
+        SpectralClass firstClass{ SpectralClass::Unknown };
+        SpectralSubclass firstSubclass{ SpectralSubclass::Unknown };
+        SpectralClass secondClass{ SpectralClass::Unknown };
+        SpectralSubclass secondSubclass{ SpectralSubclass::Unknown };
+    };
+
+    struct LuminosityFilter
+    {
+        bool filter(LuminosityClass) const;
+
+        Operation operation{ Operation::None };
+        LuminosityClass first{ LuminosityClass::Unknown };
+        LuminosityClass second{ LuminosityClass::Unknown };
+    };
+
+    struct Filter
+    {
+        bool filter(StellarClass) const;
+
+        SpectralFilter spectralFilter;
+        LuminosityFilter luminosityFilter;
+    };
+
+    boost::container::static_vector<Filter, MaxFilters> m_filters;
 };
 
 class StarBrowser
@@ -84,11 +141,7 @@ public:
     inline std::uint32_t size() const noexcept { return m_size; }
     bool setSize(std::uint32_t newSize);
 
-    // Currently this is only used by the Qt front-end, whose implementation
-    // relies on Qt's regular expression classes. For now, we allow this to be
-    // supplied as a function, in future we may want to implement a more
-    // specialized version to enable queries like "B5-F5"
-    void setSpectralTypeFilter(const std::function<bool(const char*)>& filter) { m_spectralTypeFilter = filter; }
+    void setSpectralTypeFilter(const SpectralTypeFilter& f) { m_spectralTypeFilter = f; }
 
     const UniversalCoord& position() const noexcept { return m_ucPos; }
     void setPosition(const UniversalCoord&);
@@ -98,7 +151,14 @@ public:
     void populate(std::vector<StarBrowserRecord>&) const;
 
 private:
-    const Universe* m_universe;
+    class AbsMagProcessor;
+    class AppMagProcessor;
+    class DistanceProcessor;
+
+    bool filterStar(const Star&) const;
+
+    const StarDatabase* m_starCatalog;
+    const SolarSystemCatalog* m_solarSystemCatalog;
 
     // The star browser data is valid for a particular point
     // in space/time, and for performance issues is not continuously
@@ -111,7 +171,7 @@ private:
     Comparison m_comparison;
     Filter m_filter;
 
-    std::function<bool(const char*)> m_spectralTypeFilter;
+    SpectralTypeFilter m_spectralTypeFilter;
 };
 
 ENUM_CLASS_BITWISE_OPS(StarBrowser::Filter);

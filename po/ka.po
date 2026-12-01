@@ -931,9 +931,9 @@ msgid "Black hole"
 msgstr "შავი ხვრელი"
 
 #: ../src/celestia/hud.cpp:455
-#, c-format
-msgid "Class: %s\n"
-msgstr "კლასი: %s\n"
+#, c++-format
+msgid "Class: {:d}\n"
+msgstr "კლასი: {:d}\n"
 
 #: ../src/celestia/hud.cpp:458
 #, fuzzy, c++-format

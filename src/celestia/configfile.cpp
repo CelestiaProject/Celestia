@@ -260,6 +260,12 @@ applyRenderDetails(CelestiaConfig::RenderDetails& renderDetails, const Associati
     renderDetails.stars.exposure = std::clamp(renderDetails.stars.exposure, 1.0e-3f, 1.0e6f);
 }
 
+util::TextureHandle&
+starTex(StarDetails::StarTextureSet& starTextures, engine::SpectralClass spectralClass)
+{
+    return starTextures.starTex[static_cast<std::size_t>(spectralClass)];
+}
+
 void
 applyStarTextures(StarDetails::StarTextureSet& starTextures,
                   const AssociativeArray& hash,
@@ -277,28 +283,28 @@ applyStarTextures(StarDetails::StarTextureSet& starTextures,
         return;
     }
 
-    applyTexture(starTextures.starTex[StellarClass::Spectral_O], *starTexTable, "O"sv, texturePaths);
-    applyTexture(starTextures.starTex[StellarClass::Spectral_B], *starTexTable, "B"sv, texturePaths);
-    applyTexture(starTextures.starTex[StellarClass::Spectral_A], *starTexTable, "A"sv, texturePaths);
-    applyTexture(starTextures.starTex[StellarClass::Spectral_F], *starTexTable, "F"sv, texturePaths);
-    applyTexture(starTextures.starTex[StellarClass::Spectral_G], *starTexTable, "G"sv, texturePaths);
-    applyTexture(starTextures.starTex[StellarClass::Spectral_K], *starTexTable, "K"sv, texturePaths);
-    applyTexture(starTextures.starTex[StellarClass::Spectral_M], *starTexTable, "M"sv, texturePaths);
-    applyTexture(starTextures.starTex[StellarClass::Spectral_R], *starTexTable, "R"sv, texturePaths);
-    applyTexture(starTextures.starTex[StellarClass::Spectral_S], *starTexTable, "S"sv, texturePaths);
-    applyTexture(starTextures.starTex[StellarClass::Spectral_N], *starTexTable, "N"sv, texturePaths);
-    applyTexture(starTextures.starTex[StellarClass::Spectral_WC], *starTexTable, "WC"sv, texturePaths);
-    applyTexture(starTextures.starTex[StellarClass::Spectral_WN], *starTexTable, "WN"sv, texturePaths);
-    applyTexture(starTextures.starTex[StellarClass::Spectral_WO], *starTexTable, "WO"sv, texturePaths);
-    applyTexture(starTextures.starTex[StellarClass::Spectral_Unknown], *starTexTable, "Unknown"sv, texturePaths);
-    applyTexture(starTextures.starTex[StellarClass::Spectral_L], *starTexTable, "L"sv, texturePaths);
-    applyTexture(starTextures.starTex[StellarClass::Spectral_T], *starTexTable, "T"sv, texturePaths);
-    applyTexture(starTextures.starTex[StellarClass::Spectral_Y], *starTexTable, "Y"sv, texturePaths);
-    applyTexture(starTextures.starTex[StellarClass::Spectral_C], *starTexTable, "C"sv, texturePaths);
+    applyTexture(starTex(starTextures, engine::SpectralClass::O), *starTexTable, "O"sv, texturePaths);
+    applyTexture(starTex(starTextures, engine::SpectralClass::B), *starTexTable, "B"sv, texturePaths);
+    applyTexture(starTex(starTextures, engine::SpectralClass::A), *starTexTable, "A"sv, texturePaths);
+    applyTexture(starTex(starTextures, engine::SpectralClass::F), *starTexTable, "F"sv, texturePaths);
+    applyTexture(starTex(starTextures, engine::SpectralClass::G), *starTexTable, "G"sv, texturePaths);
+    applyTexture(starTex(starTextures, engine::SpectralClass::K), *starTexTable, "K"sv, texturePaths);
+    applyTexture(starTex(starTextures, engine::SpectralClass::M), *starTexTable, "M"sv, texturePaths);
+    applyTexture(starTex(starTextures, engine::SpectralClass::R), *starTexTable, "R"sv, texturePaths);
+    applyTexture(starTex(starTextures, engine::SpectralClass::S), *starTexTable, "S"sv, texturePaths);
+    applyTexture(starTex(starTextures, engine::SpectralClass::N), *starTexTable, "N"sv, texturePaths);
+    applyTexture(starTex(starTextures, engine::SpectralClass::WC), *starTexTable, "WC"sv, texturePaths);
+    applyTexture(starTex(starTextures, engine::SpectralClass::WN), *starTexTable, "WN"sv, texturePaths);
+    applyTexture(starTex(starTextures, engine::SpectralClass::WO), *starTexTable, "WO"sv, texturePaths);
+    applyTexture(starTex(starTextures, engine::SpectralClass::Unknown), *starTexTable, "Unknown"sv, texturePaths);
+    applyTexture(starTex(starTextures, engine::SpectralClass::L), *starTexTable, "L"sv, texturePaths);
+    applyTexture(starTex(starTextures, engine::SpectralClass::T), *starTexTable, "T"sv, texturePaths);
+    applyTexture(starTex(starTextures, engine::SpectralClass::Y), *starTexTable, "Y"sv, texturePaths);
+    applyTexture(starTex(starTextures, engine::SpectralClass::C), *starTexTable, "C"sv, texturePaths);
     // One texture for all white dwarf types; not sure if this needs to be
     // changed. White dwarfs vary widely in temperature, so texture choice
     // should probably be based on that instead of spectral type.
-    applyTexture(starTextures.starTex[StellarClass::Spectral_D], *starTexTable, "WD"sv, texturePaths);
+    applyTexture(starTextures.whiteDwarfTex, *starTexTable, "WD"sv, texturePaths);
     applyTexture(starTextures.neutronStarTex, *starTexTable, "NeutronStar"sv, texturePaths);
     applyTexture(starTextures.defaultTex, *starTexTable, "Default"sv, texturePaths);
 }

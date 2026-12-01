@@ -10,133 +10,181 @@
 #pragma once
 
 #include <cstdint>
+#include <optional>
 #include <string_view>
+
+#include <fmt/format.h>
+
+#include <celutil/fmtutil.h>
+
+namespace celestia::engine
+{
+
+enum class SpectralClass : std::uint8_t
+{
+    Unknown = 0,
+    _FirstNormal,
+    O = _FirstNormal,
+    B,
+    A,
+    F,
+    G,
+    K,
+    M,
+    L,
+    T,
+    Y,
+    S,
+    C,
+    R,
+    N,
+    WO,
+    WC,
+    WN,
+    _FirstWhiteDwarf,
+    D = _FirstWhiteDwarf,
+    DA,
+    DB,
+    DC,
+    DO,
+    DQ,
+    DX,
+    DZ,
+    _FirstExotic,
+    NeutronStar = _FirstExotic,
+    _FirstNoTexture,
+    BlackHole = _FirstNoTexture,
+    Barycenter,
+    _Count,
+};
+
+enum class SpectralSubclass : std::uint8_t
+{
+    C0 = 0,
+    C1 = 1,
+    C2 = 2,
+    C3 = 3,
+    C4 = 4,
+    C5 = 5,
+    C6 = 6,
+    C7 = 7,
+    C8 = 8,
+    C9 = 9,
+    Unknown,
+    _Count,
+};
+
+enum class LuminosityClass : std::uint8_t
+{
+    Ia0 = 0,
+    Ia,
+    Ib,
+    II,
+    III,
+    IV,
+    V,
+    VI,
+    Unknown,
+    _Count,
+};
 
 class StellarClass
 {
 public:
-    enum StarType
+    enum class Category
     {
-        NormalStar     = 0,
-        WhiteDwarf     = 1,
-        NeutronStar    = 2,
-        BlackHole      = 3,
+        Unknown,
+        Normal,
+        WhiteDwarf,
+        NeutronStar,
+        BlackHole,
+        Barycenter,
     };
 
-    enum SpectralClass
-    {
-        Spectral_O     = 0,
-        Spectral_B     = 1,
-        Spectral_A     = 2,
-        Spectral_F     = 3,
-        Spectral_G     = 4,
-        Spectral_K     = 5,
-        Spectral_M     = 6,
-        Spectral_R     = 7, // superseded by class C
-        Spectral_S     = 8,
-        Spectral_N     = 9, // superseded by class C
-        Spectral_WC    = 10,
-        Spectral_WN    = 11,
-        Spectral_WO    = 12,
-        Spectral_Unknown = 13,
-        Spectral_L     = 14,
-        Spectral_T     = 15,
-        Spectral_Y     = 16, // brown dwarf
-        Spectral_C     = 17,
-        Spectral_DA    = 18, // white dwarf A (Balmer lines, no He I or metals)
-        Spectral_DB    = 19, // white dwarf B (He I lines, no H or metals)
-        Spectral_DC    = 20, // white dwarf C, continuous spectrum
-        Spectral_DO    = 21, // white dwarf O, He II strong, He I or H
-        Spectral_DQ    = 22, // white dwarf Q, carbon features
-        Spectral_DZ    = 23, // white dwarf Z, metal lines only, no H or He
-        Spectral_D     = 24, // generic white dwarf, no additional data
-        Spectral_DX    = 25,
-        Spectral_Count = 26,
-    };
-
-    enum
-    {
-        FirstWDClass = 18,
-        WDClassCount = 8,
-        SubclassCount = 11,
-        NormalClassCount = 18,
-    };
-
-    enum LuminosityClass
-    {
-        Lum_Ia0     = 0,
-        Lum_Ia      = 1,
-        Lum_Ib      = 2,
-        Lum_II      = 3,
-        Lum_III     = 4,
-        Lum_IV      = 5,
-        Lum_V       = 6,
-        Lum_VI      = 7,
-        Lum_Unknown = 8,
-        Lum_Count   = 9,
-    };
-
-    static constexpr unsigned int Subclass_Unknown = 10;
+    static constexpr auto NormalClassCount = static_cast<std::size_t>(SpectralClass::_FirstWhiteDwarf)
+                                           - static_cast<std::size_t>(SpectralClass::_FirstNormal);
+    static constexpr auto WhiteDwarfClassCount = static_cast<std::size_t>(SpectralClass::_FirstExotic)
+                                               - static_cast<std::size_t>(SpectralClass::_FirstWhiteDwarf);
 
     constexpr StellarClass() = default;
-    StellarClass(StarType,
-                 SpectralClass,
-                 unsigned int,
-                 LuminosityClass);
+    constexpr explicit StellarClass(SpectralClass spectralClass,
+                                    SpectralSubclass subclass = SpectralSubclass::Unknown,
+                                    LuminosityClass luminosityClass = LuminosityClass::Unknown) :
+        m_spectralClass(spectralClass),
+        m_subclass(subclass),
+        m_luminosityClass(luminosityClass)
+    {
+        if (m_spectralClass < SpectralClass::_FirstNormal || m_spectralClass >= SpectralClass::_FirstExotic)
+            m_subclass = SpectralSubclass::Unknown;
 
-    StarType getStarType() const;
-    SpectralClass getSpectralClass() const;
-    unsigned int getSubclass() const;
-    LuminosityClass getLuminosityClass() const;
+        if (m_spectralClass < SpectralClass::_FirstNormal || m_spectralClass >= SpectralClass::_FirstWhiteDwarf)
+            m_luminosityClass = LuminosityClass::Unknown;
+    }
+
+    constexpr Category getCategory() const noexcept
+    {
+        switch (m_spectralClass)
+        {
+        case SpectralClass::Unknown: return Category::Unknown;
+        case SpectralClass::NeutronStar: return Category::NeutronStar;
+        case SpectralClass::BlackHole: return Category::BlackHole;
+        case SpectralClass::Barycenter: return Category::Barycenter;
+        default:
+            return m_spectralClass < SpectralClass::_FirstWhiteDwarf
+                ? Category::Normal
+                : Category::WhiteDwarf;
+        }
+    }
+
+    constexpr SpectralClass getSpectralClass() const noexcept { return m_spectralClass; }
+    constexpr SpectralSubclass getSubclass() const { return m_subclass; }
+    constexpr LuminosityClass getLuminosityClass() const { return m_luminosityClass; }
 
     static StellarClass parse(std::string_view);
 
+    static SpectralClass parseSpectralClass(std::string_view& st, bool hasLuminosityPrefix);
+    static SpectralSubclass parseSubclass(std::string_view& st, bool allowDecimal);
+    static LuminosityClass parseLuminosityPrefix(std::string_view& st);
+    static LuminosityClass parseLuminosityClass(std::string_view& st, bool allowCompatibilityNames);
+
     // methods for StarDB Ver. 0x0100
     std::uint16_t packV1() const;
-    bool unpackV1(std::uint16_t);
-
-    // methods for StarDB Ver. 0x0200
-    std::uint16_t packV2() const;
-    bool unpackV2(std::uint16_t);
+    static std::optional<StellarClass> unpackV1(std::uint16_t);
 
 private:
-    StarType starType{ NormalStar };
-    SpectralClass specClass{ Spectral_Unknown };
-    LuminosityClass lumClass{ Lum_Unknown };
-    unsigned int subclass{ Subclass_Unknown };
+    SpectralClass m_spectralClass{ SpectralClass::Unknown };
+    SpectralSubclass m_subclass : 4 { SpectralSubclass::Unknown };
+    LuminosityClass m_luminosityClass : 4 { LuminosityClass::Unknown };
 };
 
-inline StellarClass::StellarClass(StarType t,
-                                  SpectralClass sc,
-                                  unsigned int ssub,
-                                  LuminosityClass lum) :
-    starType(t),
-    specClass(sc),
-    lumClass(lum),
-    subclass(ssub)
-{
-}
+} // end namespace celestia::engine
 
-inline StellarClass::StarType
-StellarClass::getStarType() const
+template<>
+struct fmt::formatter<celestia::engine::StellarClass>
 {
-    return starType;
-}
+private:
+    bool m_display{ false };
 
-inline StellarClass::SpectralClass
-StellarClass::getSpectralClass() const
-{
-    return specClass;
-}
+public:
+    constexpr auto parse(auto& ctx)
+    {
+        auto it = ctx.begin();
+        if (it == ctx.end())
+            return it;
 
-inline unsigned int
-StellarClass::getSubclass() const
-{
-    return subclass;
-}
+        switch (*it)
+        {
+        case '}': return it;
+        case 'd': m_display = true; ++it; break;
+        case 's': m_display = false; ++it; break;
+        default: celestia::util::fmtParseError(ctx, "Invalid StellarClass format"); break;
+        }
 
-inline StellarClass::LuminosityClass
-StellarClass::getLuminosityClass() const
-{
-    return lumClass;
-}
+        if (it != ctx.end() && *it != '}')
+            celestia::util::fmtParseError(ctx, "Invalid StellarClass format");
+
+        return it;
+    }
+
+    format_context::iterator format(const celestia::engine::StellarClass&, format_context&) const;
+};

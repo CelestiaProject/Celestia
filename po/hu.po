@@ -949,9 +949,9 @@ msgid "Black hole"
 msgstr "Fekete lyuk"
 
 #: ../src/celestia/hud.cpp:455
-#, fuzzy, c-format
-msgid "Class: %s\n"
-msgstr "Osztály:"
+#, fuzzy, c++-format
+msgid "Class: {:d}\n"
+msgstr "Osztály: {:d}\n"
 
 #: ../src/celestia/hud.cpp:458
 #, fuzzy, c++-format
