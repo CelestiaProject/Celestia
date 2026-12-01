@@ -1294,7 +1294,7 @@ msgstr "Луни"
 #: ../src/celestia/qt/qtselectionpopup.cpp:392
 #: ../src/celestia/qt/qtsolarsystembrowser.cpp:116
 msgid "Minor moons"
-msgstr "Астероидни спътници"
+msgstr "Малки спътници"
 
 #. ectx: property (text), widget (QCheckBox, asteroidsCheck)
 #. ectx: property (text), widget (QCheckBox, asteroidOrbitsCheck)
@@ -2460,7 +2460,7 @@ msgstr "Планети джуджета"
 #: ../src/celestia/qt/qtcelestiaactions.cpp:153
 #: ../src/celestia/qt/qtcelestiaactions.cpp:180
 msgid "Minor Moons"
-msgstr "Астероидни спътници"
+msgstr "Малки спътници"
 
 #. Label actions
 #: ../src/celestia/qt/qtcelestiaactions.cpp:172
