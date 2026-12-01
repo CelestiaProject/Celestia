@@ -3435,7 +3435,7 @@ msgstr "10 пъти по-бързо"
 
 #: ../src/celestia/qt/qttimetoolbar.cpp:50
 msgid "Set to current time"
-msgstr "Текущо време"
+msgstr "Задай текущото време"
 
 #: ../src/celestia/qt/qttourguide.cpp:62
 msgid "No guide destinations were found."
