@@ -1752,12 +1752,12 @@ msgstr "Мащабирани дискове"
 #. ectx: property (text), widget (QRadioButton, psfStarsButton)
 #: ../src/celestia/qt/preferences.ui:1196
 msgid "Point spread function"
-msgstr "Функция на разсейване на точката"
+msgstr "Функция за разсейване на точката"
 
 #. ectx: property (title), widget (QGroupBox, psfOptionsGroup)
 #: ../src/celestia/qt/preferences.ui:1203
 msgid "Point spread function options"
-msgstr "Опции на размитите точки"
+msgstr "Опции на функцията за разсейване на точката"
 
 #. ectx: property (text), widget (QLabel, psfRadiusLabel)
 #: ../src/celestia/qt/preferences.ui:1211
