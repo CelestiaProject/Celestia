@@ -2181,11 +2181,11 @@ msgstr "Избери Слънцето"
 
 #: ../src/celestia/qt/qtappwin.cpp:1438
 msgid "Center Selection"
-msgstr "Центрирай селекцията"
+msgstr "Центрирай избрания обект"
 
 #: ../src/celestia/qt/qtappwin.cpp:1442
 msgid "Goto Selection"
-msgstr "Отиди до селекцията"
+msgstr "Отиди до избрания обект"
 
 #: ../src/celestia/qt/qtappwin.cpp:1446
 msgid "Goto Object..."
