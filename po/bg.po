@@ -3350,7 +3350,7 @@ msgstr "Луна"
 
 #: ../src/celestia/qt/qtsolarsystembrowser.cpp:79
 msgid "Minor moon"
-msgstr "Астероиден спътник"
+msgstr "Малък спътник"
 
 #: ../src/celestia/qt/qtsolarsystembrowser.cpp:81
 msgid "Asteroid"
