@@ -463,7 +463,7 @@ msgstr "Алт-азимуталният режим е изключен"
 
 #: ../src/celestia/celestiacore.cpp:1066
 msgid "Star style: fuzzy points"
-msgstr "Стил на звездите: неясни точки"
+msgstr "Стил на звездите: размити точки"
 
 #: ../src/celestia/celestiacore.cpp:1069
 msgid "Star style: points"
