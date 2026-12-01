@@ -1631,7 +1631,7 @@ msgstr "Светлина"
 #. ectx: property (text), widget (QLabel, label_4)
 #: ../src/celestia/qt/preferences.ui:871
 msgid "Ambient light:"
-msgstr "Фонова светлина:"
+msgstr "Околна светлина:"
 
 #. ectx: property (text), widget (QLabel, label_5)
 #: ../src/celestia/qt/preferences.ui:932
