@@ -1885,8 +1885,8 @@ msgid ""
 "This script requests permission to read/write files and execute external programs. Allowing this can be dangerous.\n"
 "Do you trust the script and want to allow this?"
 msgstr ""
-"Този скрипт се нуждае от разрешение за четене и записване на файлове, както и за изпълнение на външни програми. Това може да доведе до потенциален риск за сигурността.\n"
-"Сигурни ли сте, че искате да продължите?"
+"Този скрипт иска разрешение да чете и записва файлове и да изпълнява външни програми. Това може да бъде опасно.\n"
+"Доверявате ли се на скрипта и искате ли да разрешите това?"
 
 #: ../src/celestia/qt/qtappwin.cpp:365
 msgid "Celestial Browser"
