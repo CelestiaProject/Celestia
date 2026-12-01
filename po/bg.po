@@ -1725,8 +1725,8 @@ msgid ""
 "Exposure of the HDR tone mapper. Only affects sRGB rendering in Manual tone "
 "mapping mode."
 msgstr ""
-"Експозиция на тоналното изобразяване с HDR. Влияе само на визуализирането с "
-"sRGB."
+"Експозиция на тоналното картографиране с HDR. Влияе само на визуализирането "
+"с sRGB."
 
 #. ectx: property (title), widget (QGroupBox, starStyleGroupBox)
 #: ../src/celestia/qt/preferences.ui:1169
