@@ -3759,7 +3759,7 @@ msgstr "Грешка при отваряне на куката на „Lua“ {}
 
 #: ../src/celscript/lua/luascript.cpp:235
 msgid "Unknown error loading hook script"
-msgstr "Неизвестна грешка при зареждане на скрипта кука"
+msgstr "Възникна неизвестна грешка при зареждането на скрипта кука"
 
 #: ../src/celutil/tzutil.cpp:51
 msgid "Unknown value returned by GetTimeZoneInformation()\n"
