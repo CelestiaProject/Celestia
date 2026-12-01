@@ -424,7 +424,7 @@ msgstr ""
 #: ../src/celestia/celestiacore.cpp:273
 #, c++-format
 msgid "Error reading favorites file {}.\n"
-msgstr "Грешка при четене на файла с предпочитани {}.\n"
+msgstr "Грешка при четене на файла с любими {}.\n"
 
 #: ../src/celestia/celestiacore.cpp:294
 #, c++-format
