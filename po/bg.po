@@ -3690,7 +3690,7 @@ msgstr "Грешка при отваряне на скрипта."
 #: ../src/celscript/legacy/legacyscript.cpp:110
 #: ../src/celscript/lua/luascript.cpp:103
 msgid "Unknown error loading script"
-msgstr "Неизвестна грешка при зареждане на скрипта"
+msgstr "Възникна неизвестна грешка при зареждането на скрипта"
 
 #. TRANSLATORS: Y is first letter of Yes
 #: ../src/celscript/lua/celx.cpp:438
