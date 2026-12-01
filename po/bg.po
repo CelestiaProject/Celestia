@@ -2731,7 +2731,7 @@ msgstr "Маркирай избраните ОДН"
 
 #: ../src/celestia/qt/qtdeepskybrowser.cpp:526
 msgid "Unmark DSOs selected in list view"
-msgstr "Размаркирай избраните ОДК"
+msgstr "Размаркирай избраните ОДН"
 
 #: ../src/celestia/qt/qteventfinder.cpp:70
 msgid "Earth"
