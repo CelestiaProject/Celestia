@@ -675,7 +675,7 @@ msgstr "DEFAULT_MAIN_FONT"
 
 #: ../src/celestia/celestiacore.cpp:2834
 msgid "Error loading font; text will not be visible.\n"
-msgstr "Грешка при зареждане на шрифта, текстът няма да е видим.\n"
+msgstr "Възникна грешка при зареждането на шрифта, текстът няма да е видим.\n"
 
 #: ../src/celestia/celestiacore.cpp:2836
 msgid "DEFAULT_TITLE_FONT"
