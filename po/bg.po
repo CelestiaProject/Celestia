@@ -58,7 +58,7 @@ msgstr "Неизвестен формат на модела „{}“\n"
 #: ../src/celengine/meshmanager.cpp:615
 #, c++-format
 msgid "Error loading model '{}'\n"
-msgstr "Грешка при зареждане на модела „{}“\n"
+msgstr "Възникна грешка при зареждането на модела „{}“\n"
 
 #: ../src/celengine/meshmanager.cpp:634
 #, c++-format
