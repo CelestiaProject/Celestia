@@ -2526,7 +2526,7 @@ msgstr "Мащабирани дискове"
 
 #: ../src/celestia/qt/qtcelestiaactions.cpp:268
 msgid "Point Spread Function"
-msgstr "Размити точки"
+msgstr "Функция за разсейване на точката"
 
 #: ../src/celestia/qt/qtcelestiaactions.cpp:280
 msgid "Light Time Delay"
