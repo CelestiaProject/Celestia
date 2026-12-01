@@ -629,7 +629,7 @@ msgstr "Автоматичен лимит на звездната величин
 #: ../src/celestia/celestiacore.cpp:1593 ../src/celestia/celestiacore.cpp:1604
 #, c++-format
 msgid "Ambient light level:  {:.2f}"
-msgstr "Яркост на фоновата светлина:  {:.2f}"
+msgstr "Яркост на околната светлина:  {:.2f}"
 
 #: ../src/celestia/celestiacore.cpp:1612 ../src/celestia/celestiacore.cpp:1620
 #, c++-format
