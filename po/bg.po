@@ -58,7 +58,7 @@ msgstr "Неизвестен формат на модела „{}“\n"
 #: ../src/celengine/meshmanager.cpp:615
 #, c++-format
 msgid "Error loading model '{}'\n"
-msgstr "Грешка при зареждане на модела „{}“\n"
+msgstr "Възникна грешка при зареждането на модела „{}“\n"
 
 #: ../src/celengine/meshmanager.cpp:634
 #, c++-format
@@ -424,17 +424,17 @@ msgstr ""
 #: ../src/celestia/celestiacore.cpp:273
 #, c++-format
 msgid "Error reading favorites file {}.\n"
-msgstr "Грешка при четене на файла с предпочитани {}.\n"
+msgstr "Грешка при четене на файла с любими {}.\n"
 
 #: ../src/celestia/celestiacore.cpp:294
 #, c++-format
 msgid "Failed to check directory existance for favorites file {}\n"
-msgstr "Неуспешна проверка на папката за файла с предпочитани {}\n"
+msgstr "Неуспешна проверка на папката за файла с любими {}\n"
 
 #: ../src/celestia/celestiacore.cpp:302
 #, c++-format
 msgid "Failed to create a directory for favorites file {}\n"
-msgstr "Неуспешно създаване на папката за файла с предпочитани {}\n"
+msgstr "Неуспешно създаване на папката за файла с любими {}\n"
 
 #: ../src/celestia/celestiacore.cpp:430
 msgid "Invalid filetype"
@@ -463,7 +463,7 @@ msgstr "Алт-азимуталният режим е изключен"
 
 #: ../src/celestia/celestiacore.cpp:1066
 msgid "Star style: fuzzy points"
-msgstr "Стил на звездите: неясни точки"
+msgstr "Стил на звездите: размити точки"
 
 #: ../src/celestia/celestiacore.cpp:1069
 msgid "Star style: points"
@@ -629,7 +629,7 @@ msgstr "Автоматичен лимит на звездната величин
 #: ../src/celestia/celestiacore.cpp:1593 ../src/celestia/celestiacore.cpp:1604
 #, c++-format
 msgid "Ambient light level:  {:.2f}"
-msgstr "Яркост на фоновата светлина:  {:.2f}"
+msgstr "Яркост на околната светлина:  {:.2f}"
 
 #: ../src/celestia/celestiacore.cpp:1612 ../src/celestia/celestiacore.cpp:1620
 #, c++-format
@@ -658,7 +658,7 @@ msgstr "Базата данни със звездите не може да бъ�
 
 #: ../src/celestia/celestiacore.cpp:2581
 msgid "Cannot read DSO database."
-msgstr "Базата данни с ОДК не може да бъде прочетена."
+msgstr "Базата данни с ОДН не може да бъде прочетена."
 
 #: ../src/celestia/celestiacore.cpp:2595
 #, c++-format
@@ -675,7 +675,7 @@ msgstr "DEFAULT_MAIN_FONT"
 
 #: ../src/celestia/celestiacore.cpp:2834
 msgid "Error loading font; text will not be visible.\n"
-msgstr "Грешка при зареждане на шрифта, текстът няма да е видим.\n"
+msgstr "Възникна грешка при зареждането на шрифта, текстът няма да е видим.\n"
 
 #: ../src/celestia/celestiacore.cpp:2836
 msgid "DEFAULT_TITLE_FONT"
@@ -998,13 +998,13 @@ msgstr "Плътност: {} кг/м³\n"
 #: ../src/celestia/hud.cpp:907
 #, c++-format
 msgid "Unknown measurement system {}, fallback to Metric system"
-msgstr "{} мерни единици са неизвестни, връщане към метрична система"
+msgstr "{} мерни единици са неизвестни, възстановяване на метричната система"
 
 #: ../src/celestia/hud.cpp:913
 #, c++-format
 msgid "Failed to get default measurement system {}, fallback to Metric system"
 msgstr ""
-"Неуспешно получаване на {} мерни единици по подразбиране, връщане към "
+"Неуспешно получаване на {} мерни единици по подразбиране, възстановяване на "
 "метричната система"
 
 #: ../src/celestia/hud.cpp:958
@@ -1083,7 +1083,7 @@ msgstr "Преследвай %s\n"
 #: ../src/celestia/hud.cpp:1131
 #, c++-format
 msgid "FOV: {} ({:.2f}x)\n"
-msgstr "ЧКС: {} ({:.2f}x)\n"
+msgstr "ЗП: {} ({:.2f}x)\n"
 
 #: ../src/celestia/hud.cpp:1304
 #, c++-format
@@ -1294,7 +1294,7 @@ msgstr "Луни"
 #: ../src/celestia/qt/qtselectionpopup.cpp:392
 #: ../src/celestia/qt/qtsolarsystembrowser.cpp:116
 msgid "Minor moons"
-msgstr "Астероидни спътници"
+msgstr "Малки спътници"
 
 #. ectx: property (text), widget (QCheckBox, asteroidsCheck)
 #. ectx: property (text), widget (QCheckBox, asteroidOrbitsCheck)
@@ -1372,7 +1372,7 @@ msgstr "Кълбовидни звездни купове"
 #. ectx: property (title), widget (QGroupBox, featuresGroupBox)
 #: ../src/celestia/qt/preferences.ui:142
 msgid "Features"
-msgstr "Характеристики"
+msgstr "Образувания"
 
 #. ectx: property (text), widget (QCheckBox, atmospheresCheck)
 #: ../src/celestia/qt/preferences.ui:148
@@ -1548,7 +1548,7 @@ msgstr "Градове"
 #. ectx: property (text), widget (QCheckBox, landingSitesCheck)
 #: ../src/celestia/qt/preferences.ui:654
 msgid "Landing sites"
-msgstr "Места на приземяване"
+msgstr "Места за кацане"
 
 #. ectx: property (text), widget (QCheckBox, volcanoesCheck)
 #: ../src/celestia/qt/preferences.ui:661
@@ -1588,12 +1588,12 @@ msgstr "Maria (морета)"
 #. ectx: property (text), widget (QCheckBox, otherLocationsCheck)
 #: ../src/celestia/qt/preferences.ui:710
 msgid "Other features"
-msgstr "Други характеристики"
+msgstr "Други образувания"
 
 #. ectx: property (text), widget (QLabel, label)
 #: ../src/celestia/qt/preferences.ui:735
 msgid "Minimum labelled feature size:"
-msgstr "Минимален размер на характеристиките с надписи:"
+msgstr "Минимален размер на обозначаваните образувания:"
 
 #. ectx: attribute (title), widget (QWidget, renderTab)
 #: ../src/celestia/qt/preferences.ui:801
@@ -1631,7 +1631,7 @@ msgstr "Светлина"
 #. ectx: property (text), widget (QLabel, label_4)
 #: ../src/celestia/qt/preferences.ui:871
 msgid "Ambient light:"
-msgstr "Фонова светлина:"
+msgstr "Околна светлина:"
 
 #. ectx: property (text), widget (QLabel, label_5)
 #: ../src/celestia/qt/preferences.ui:932
@@ -1700,7 +1700,7 @@ msgstr "Визуализиране с sRGB:"
 #. ectx: property (text), widget (QLabel, toneMappingLabel)
 #: ../src/celestia/qt/preferences.ui:1087
 msgid "Tone mapping:"
-msgstr "Тонално изобразяване:"
+msgstr "Тонално картографиране:"
 
 #. ectx: property (toolTip), widget (QComboBox, toneMappingCombo)
 #: ../src/celestia/qt/preferences.ui:1094
@@ -1725,8 +1725,8 @@ msgid ""
 "Exposure of the HDR tone mapper. Only affects sRGB rendering in Manual tone "
 "mapping mode."
 msgstr ""
-"Експозиция на тоналното изобразяване с HDR. Влияе само на визуализирането с "
-"sRGB."
+"Експозиция на тоналното картографиране с HDR. Влияе само на визуализирането "
+"с sRGB."
 
 #. ectx: property (title), widget (QGroupBox, starStyleGroupBox)
 #: ../src/celestia/qt/preferences.ui:1169
@@ -1742,7 +1742,7 @@ msgstr "Точки"
 #. ectx: property (text), widget (QRadioButton, fuzzyPointStarsButton)
 #: ../src/celestia/qt/preferences.ui:1182
 msgid "Fuzzy points"
-msgstr "Неясни точки"
+msgstr "Размити точки"
 
 #. ectx: property (text), widget (QRadioButton, scaledDiscsButton)
 #: ../src/celestia/qt/preferences.ui:1189
@@ -1752,12 +1752,12 @@ msgstr "Мащабирани дискове"
 #. ectx: property (text), widget (QRadioButton, psfStarsButton)
 #: ../src/celestia/qt/preferences.ui:1196
 msgid "Point spread function"
-msgstr "Размити точки"
+msgstr "Функция за разсейване на точката"
 
 #. ectx: property (title), widget (QGroupBox, psfOptionsGroup)
 #: ../src/celestia/qt/preferences.ui:1203
 msgid "Point spread function options"
-msgstr "Опции на размитите точки"
+msgstr "Опции на функцията за разсейване на точката"
 
 #. ectx: property (text), widget (QLabel, psfRadiusLabel)
 #: ../src/celestia/qt/preferences.ui:1211
@@ -1885,8 +1885,8 @@ msgid ""
 "This script requests permission to read/write files and execute external programs. Allowing this can be dangerous.\n"
 "Do you trust the script and want to allow this?"
 msgstr ""
-"Този скрипт се нуждае от разрешение за четене и записване на файлове, както и за изпълнение на външни програми. Това може да доведе до потенциален риск за сигурността.\n"
-"Сигурни ли сте, че искате да продължите?"
+"Този скрипт иска разрешение да чете и записва файлове и да изпълнява външни програми. Това може да бъде опасно.\n"
+"Доверявате ли се на скрипта и искате ли да разрешите това?"
 
 #: ../src/celestia/qt/qtappwin.cpp:365
 msgid "Celestial Browser"
@@ -2181,11 +2181,11 @@ msgstr "Избери Слънцето"
 
 #: ../src/celestia/qt/qtappwin.cpp:1438
 msgid "Center Selection"
-msgstr "Центрирай селекцията"
+msgstr "Центрирай избрания обект"
 
 #: ../src/celestia/qt/qtappwin.cpp:1442
 msgid "Goto Selection"
-msgstr "Отиди до селекцията"
+msgstr "Отиди до избрания обект"
 
 #: ../src/celestia/qt/qtappwin.cpp:1446
 msgid "Goto Object..."
@@ -2460,7 +2460,7 @@ msgstr "Планети джуджета"
 #: ../src/celestia/qt/qtcelestiaactions.cpp:153
 #: ../src/celestia/qt/qtcelestiaactions.cpp:180
 msgid "Minor Moons"
-msgstr "Астероидни спътници"
+msgstr "Малки спътници"
 
 #. Label actions
 #: ../src/celestia/qt/qtcelestiaactions.cpp:172
@@ -2518,7 +2518,7 @@ msgstr "По-малко видими звезди"
 
 #: ../src/celestia/qt/qtcelestiaactions.cpp:266
 msgid "Fuzzy Points"
-msgstr "Неясни точки"
+msgstr "Размити точки"
 
 #: ../src/celestia/qt/qtcelestiaactions.cpp:267
 msgid "Scaled Discs"
@@ -2526,7 +2526,7 @@ msgstr "Мащабирани дискове"
 
 #: ../src/celestia/qt/qtcelestiaactions.cpp:268
 msgid "Point Spread Function"
-msgstr "Размити точки"
+msgstr "Функция за разсейване на точката"
 
 #: ../src/celestia/qt/qtcelestiaactions.cpp:280
 msgid "Light Time Delay"
@@ -2727,11 +2727,11 @@ msgstr "път към дневника"
 
 #: ../src/celestia/qt/qtdeepskybrowser.cpp:521
 msgid "Mark DSOs selected in list view"
-msgstr "Маркирай избраните ОДК"
+msgstr "Маркирай избраните ОДН"
 
 #: ../src/celestia/qt/qtdeepskybrowser.cpp:526
 msgid "Unmark DSOs selected in list view"
-msgstr "Размаркирай избраните ОДК"
+msgstr "Размаркирай избраните ОДН"
 
 #: ../src/celestia/qt/qteventfinder.cpp:70
 msgid "Earth"
@@ -2809,7 +2809,7 @@ msgstr "Търсене на затъмнения..."
 
 #: ../src/celestia/qt/qteventfinder.cpp:435
 msgid "Set time to mid-eclipse"
-msgstr "Задай времето по средата на затъмнение"
+msgstr "Задай времето в средата на затъмнението"
 
 #: ../src/celestia/qt/qteventfinder.cpp:439
 #, qt-format
@@ -3228,7 +3228,7 @@ msgstr "Покажи осите на телата"
 
 #: ../src/celestia/qt/qtselectionpopup.cpp:285
 msgid "Show &Frame Axes"
-msgstr "Покажи осите на кадъра"
+msgstr "Покажи осите на координатната система"
 
 #: ../src/celestia/qt/qtselectionpopup.cpp:291
 msgid "Show &Sun Direction"
@@ -3236,7 +3236,7 @@ msgstr "Покажи посоката на Слънцето"
 
 #: ../src/celestia/qt/qtselectionpopup.cpp:297
 msgid "Show &Velocity Vector"
-msgstr "Покажи вектора на ускорението"
+msgstr "Покажи вектора на скоростта"
 
 #: ../src/celestia/qt/qtselectionpopup.cpp:303
 msgid "Show S&pin Vector"
@@ -3326,7 +3326,7 @@ msgstr "Юлианска дата: "
 
 #: ../src/celestia/qt/qtsettimedialog.cpp:155
 msgid "Set Julian Date"
-msgstr "Задай Юлианска дата"
+msgstr "Задай юлианска дата"
 
 #: ../src/celestia/qt/qtsolarsystembrowser.cpp:63
 msgid "Barycenter"
@@ -3350,7 +3350,7 @@ msgstr "Луна"
 
 #: ../src/celestia/qt/qtsolarsystembrowser.cpp:79
 msgid "Minor moon"
-msgstr "Астероиден спътник"
+msgstr "Малък спътник"
 
 #: ../src/celestia/qt/qtsolarsystembrowser.cpp:81
 msgid "Asteroid"
@@ -3374,7 +3374,7 @@ msgstr "Компонент"
 
 #: ../src/celestia/qt/qtsolarsystembrowser.cpp:91
 msgid "Surface feature"
-msgstr "Повърхностна характеристика"
+msgstr "Повърхностно образувание"
 
 #: ../src/celestia/qt/qtsolarsystembrowser.cpp:97
 msgid "Unknown"
@@ -3394,7 +3394,7 @@ msgstr "Елементи"
 
 #: ../src/celestia/qt/qtsolarsystembrowser.cpp:120
 msgid "Surface features"
-msgstr "Повърхностни характеристики"
+msgstr "Повърхностни образувания"
 
 #. Buttons to select filtering criterion for objects
 #: ../src/celestia/qt/qtsolarsystembrowser.cpp:754
@@ -3435,7 +3435,7 @@ msgstr "10 пъти по-бързо"
 
 #: ../src/celestia/qt/qttimetoolbar.cpp:50
 msgid "Set to current time"
-msgstr "Текущо време"
+msgstr "Задай текущото време"
 
 #: ../src/celestia/qt/qttourguide.cpp:62
 msgid "No guide destinations were found."
@@ -3690,7 +3690,7 @@ msgstr "Грешка при отваряне на скрипта."
 #: ../src/celscript/legacy/legacyscript.cpp:110
 #: ../src/celscript/lua/luascript.cpp:103
 msgid "Unknown error loading script"
-msgstr "Неизвестна грешка при зареждане на скрипта"
+msgstr "Възникна неизвестна грешка при зареждането на скрипта"
 
 #. TRANSLATORS: Y is first letter of Yes
 #: ../src/celscript/lua/celx.cpp:438
@@ -3715,10 +3715,9 @@ msgid ""
 msgstr ""
 "ВНИМАНИЕ:\n"
 "\n"
-"Този скрипт се нуждае от разрешение за четене и записване на файлове,\n"
-"както и за изпълнение на външни програми.\n"
-"Това може да доведе до потенциален риск за сигурността.\n"
-"Сигурни ли сте, че искате да продължите?\n"
+"Този скрипт иска разрешение да чете и записва файлове и да изпълнява външни програми.\n"
+"Това може да бъде опасно.\n"
+"Доверявате ли се на скрипта и искате ли да разрешите това?\n"
 "\n"
 "y = да, ESC = спиране на скрипта, всички останали клавиши = не"
 
@@ -3733,10 +3732,9 @@ msgid ""
 msgstr ""
 "ВНИМАНИЕ:\n"
 "\n"
-"Този скрипт се нуждае от разрешение за четене и записване на файлове,\n"
-"както и за изпълнение на външни програми.\n"
-"Това може да доведе до потенциален риск за сигурността.\n"
-"Сигурни ли сте, че искате да продължите?"
+"Този скрипт иска разрешение да чете и записва файлове и да изпълнява външни програми.\n"
+"Това може да бъде опасно.\n"
+"Доверявате ли се на скрипта и искате ли да разрешите това?"
 
 #: ../src/celscript/lua/celx_celestia.cpp:2905 ../src/celutil/fsutils.cpp:113
 msgid "LANGUAGE"
@@ -3759,7 +3757,7 @@ msgstr "Грешка при отваряне на куката на „Lua“ {}
 
 #: ../src/celscript/lua/luascript.cpp:235
 msgid "Unknown error loading hook script"
-msgstr "Неизвестна грешка при зареждане на скрипта кука"
+msgstr "Възникна неизвестна грешка при зареждането на скрипта кука"
 
 #: ../src/celutil/tzutil.cpp:51
 msgid "Unknown value returned by GetTimeZoneInformation()\n"
