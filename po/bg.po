@@ -1700,7 +1700,7 @@ msgstr "Визуализиране с sRGB:"
 #. ectx: property (text), widget (QLabel, toneMappingLabel)
 #: ../src/celestia/qt/preferences.ui:1087
 msgid "Tone mapping:"
-msgstr "Тонално изобразяване:"
+msgstr "Тонално картографиране:"
 
 #. ectx: property (toolTip), widget (QComboBox, toneMappingCombo)
 #: ../src/celestia/qt/preferences.ui:1094
