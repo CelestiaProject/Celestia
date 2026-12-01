@@ -3374,7 +3374,7 @@ msgstr "Компонент"
 
 #: ../src/celestia/qt/qtsolarsystembrowser.cpp:91
 msgid "Surface feature"
-msgstr "Повърхностна характеристика"
+msgstr "Повърхностно образувание"
 
 #: ../src/celestia/qt/qtsolarsystembrowser.cpp:97
 msgid "Unknown"
@@ -3394,7 +3394,7 @@ msgstr "Елементи"
 
 #: ../src/celestia/qt/qtsolarsystembrowser.cpp:120
 msgid "Surface features"
-msgstr "Повърхностни характеристики"
+msgstr "Повърхностни образувания"
 
 #. Buttons to select filtering criterion for objects
 #: ../src/celestia/qt/qtsolarsystembrowser.cpp:754
