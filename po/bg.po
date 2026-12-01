@@ -1742,7 +1742,7 @@ msgstr "Точки"
 #. ectx: property (text), widget (QRadioButton, fuzzyPointStarsButton)
 #: ../src/celestia/qt/preferences.ui:1182
 msgid "Fuzzy points"
-msgstr "Неясни точки"
+msgstr "Размити точки"
 
 #. ectx: property (text), widget (QRadioButton, scaledDiscsButton)
 #: ../src/celestia/qt/preferences.ui:1189
@@ -2518,7 +2518,7 @@ msgstr "По-малко видими звезди"
 
 #: ../src/celestia/qt/qtcelestiaactions.cpp:266
 msgid "Fuzzy Points"
-msgstr "Неясни точки"
+msgstr "Размити точки"
 
 #: ../src/celestia/qt/qtcelestiaactions.cpp:267
 msgid "Scaled Discs"
