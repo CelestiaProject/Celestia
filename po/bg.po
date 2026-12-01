@@ -1588,7 +1588,7 @@ msgstr "Maria (морета)"
 #. ectx: property (text), widget (QCheckBox, otherLocationsCheck)
 #: ../src/celestia/qt/preferences.ui:710
 msgid "Other features"
-msgstr "Други характеристики"
+msgstr "Други образувания"
 
 #. ectx: property (text), widget (QLabel, label)
 #: ../src/celestia/qt/preferences.ui:735
