@@ -429,7 +429,7 @@ msgstr "Грешка при четене на файла с любими {}.\n"
 #: ../src/celestia/celestiacore.cpp:294
 #, c++-format
 msgid "Failed to check directory existance for favorites file {}\n"
-msgstr "Неуспешна проверка на папката за файла с предпочитани {}\n"
+msgstr "Неуспешна проверка на папката за файла с любими {}\n"
 
 #: ../src/celestia/celestiacore.cpp:302
 #, c++-format
