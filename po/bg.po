@@ -1593,7 +1593,7 @@ msgstr "Други образувания"
 #. ectx: property (text), widget (QLabel, label)
 #: ../src/celestia/qt/preferences.ui:735
 msgid "Minimum labelled feature size:"
-msgstr "Минимален размер на характеристиките с надписи:"
+msgstr "Минимален размер на обозначаваните образувания:"
 
 #. ectx: attribute (title), widget (QWidget, renderTab)
 #: ../src/celestia/qt/preferences.ui:801
