@@ -1372,7 +1372,7 @@ msgstr "Кълбовидни звездни купове"
 #. ectx: property (title), widget (QGroupBox, featuresGroupBox)
 #: ../src/celestia/qt/preferences.ui:142
 msgid "Features"
-msgstr "Характеристики"
+msgstr "Образувания"
 
 #. ectx: property (text), widget (QCheckBox, atmospheresCheck)
 #: ../src/celestia/qt/preferences.ui:148
