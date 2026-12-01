@@ -3236,7 +3236,7 @@ msgstr "Покажи посоката на Слънцето"
 
 #: ../src/celestia/qt/qtselectionpopup.cpp:297
 msgid "Show &Velocity Vector"
-msgstr "Покажи вектора на ускорението"
+msgstr "Покажи вектора на скоростта"
 
 #: ../src/celestia/qt/qtselectionpopup.cpp:303
 msgid "Show S&pin Vector"
