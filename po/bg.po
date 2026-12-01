@@ -658,7 +658,7 @@ msgstr "Базата данни със звездите не може да бъ�
 
 #: ../src/celestia/celestiacore.cpp:2581
 msgid "Cannot read DSO database."
-msgstr "Базата данни с ОДК не може да бъде прочетена."
+msgstr "Базата данни с ОДН не може да бъде прочетена."
 
 #: ../src/celestia/celestiacore.cpp:2595
 #, c++-format
@@ -2727,7 +2727,7 @@ msgstr "път към дневника"
 
 #: ../src/celestia/qt/qtdeepskybrowser.cpp:521
 msgid "Mark DSOs selected in list view"
-msgstr "Маркирай избраните ОДК"
+msgstr "Маркирай избраните ОДН"
 
 #: ../src/celestia/qt/qtdeepskybrowser.cpp:526
 msgid "Unmark DSOs selected in list view"
