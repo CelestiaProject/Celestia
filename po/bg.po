@@ -1083,7 +1083,7 @@ msgstr "Преследвай %s\n"
 #: ../src/celestia/hud.cpp:1131
 #, c++-format
 msgid "FOV: {} ({:.2f}x)\n"
-msgstr "ЧКС: {} ({:.2f}x)\n"
+msgstr "ЗП: {} ({:.2f}x)\n"
 
 #: ../src/celestia/hud.cpp:1304
 #, c++-format
