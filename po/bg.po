@@ -998,7 +998,7 @@ msgstr "Плътност: {} кг/м³\n"
 #: ../src/celestia/hud.cpp:907
 #, c++-format
 msgid "Unknown measurement system {}, fallback to Metric system"
-msgstr "{} мерни единици са неизвестни, връщане към метрична система"
+msgstr "{} мерни единици са неизвестни, възстановяване на метричната система"
 
 #: ../src/celestia/hud.cpp:913
 #, c++-format
