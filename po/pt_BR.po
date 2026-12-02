@@ -2,11 +2,11 @@
 # Copyright (C) YEAR Celestia Development Team
 # This file is distributed under the same license as the celestia package.
 # FIRST AUTHOR <EMAIL@ADDRESS>, YEAR.
-#
+# 
 # Translators:
-# 375gnu <375gnu@gmail.com>, 2023
+# 375gnu <375gnu@gmail.com>, 2021
 # Pedro J. Garcia, 2026
-#
+# 
 #, fuzzy
 msgid ""
 msgstr ""
@@ -15,14 +15,12 @@ msgstr ""
 "POT-Creation-Date: 2026-09-12 09:40+0200\n"
 "PO-Revision-Date: 2018-11-02 18:33+0000\n"
 "Last-Translator: Pedro J. Garcia, 2026\n"
-"Language-Team: Portuguese (Brazil) (https://app.transifex.com/celestia/teams/"
-"93131/pt_BR/)\n"
-"Language: pt_BR\n"
+"Language-Team: Portuguese (Brazil) (https://app.transifex.com/celestia/teams/93131/pt_BR/)\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"Plural-Forms: nplurals=3; plural=(n == 0 || n == 1) ? 0 : n != 0 && n % "
-"1000000 == 0 ? 1 : 2;\n"
+"Language: pt_BR\n"
+"Plural-Forms: nplurals=3; plural=(n == 0 || n == 1) ? 0 : n != 0 && n % 1000000 == 0 ? 1 : 2;\n"
 
 #: ../src/celastro/date.cpp:507
 msgid "DST"
@@ -280,7 +278,7 @@ msgstr "Quantidade total de estrelas: {}\n"
 
 #: ../src/celengine/stardbbuilder.cpp:864
 msgid "Star has no position and no existing record to update."
-msgstr ""
+msgstr "Estrela não tem posição nem registro existente a ser atualizado."
 
 #: ../src/celengine/stardbbuilder.cpp:930
 msgid "ignoring RA/Dec/Distance in favor of Position"
@@ -429,7 +427,8 @@ msgstr "Erro ao ler o arquivo de favoritos {}.\n"
 #, c++-format
 msgid "Failed to check directory existance for favorites file {}\n"
 msgstr ""
-"Falha ao verificar a existência do diretório para o arquivo de favoritos {}\n"
+"Falha ao verificar a existência do diretório para o arquivo de favoritos "
+"{}\n"
 
 #: ../src/celestia/celestiacore.cpp:302
 #, c++-format
@@ -613,7 +612,7 @@ msgstr "Perseguir"
 #: ../src/celestia/celestiacore.cpp:1532 ../src/celestia/celestiacore.cpp:1562
 #, c++-format
 msgid "Star exposure: {:.3f}"
-msgstr ""
+msgstr "Exposição das estrelas: {:.3f}"
 
 #: ../src/celestia/celestiacore.cpp:1540 ../src/celestia/celestiacore.cpp:1570
 #: ../src/celestia/celestiacore.cpp:2460
@@ -638,11 +637,11 @@ msgstr "Ganho de luz: {:3.0f} %"
 
 #: ../src/celestia/celestiacore.cpp:2224
 msgid "View too small to be split"
-msgstr "Tela muito pequena para ser dividida"
+msgstr "Visualização pequena demais para ser dividida"
 
 #: ../src/celestia/celestiacore.cpp:2228
 msgid "Added view"
-msgstr "Tela adicionada"
+msgstr "Visualização adicionada"
 
 #: ../src/celestia/celestiacore.cpp:2507
 msgid "Error reading configuration file."
@@ -671,7 +670,7 @@ msgstr "Falha ao inicializar o renderizador"
 
 #: ../src/celestia/celestiacore.cpp:2830
 msgid "DEFAULT_MAIN_FONT"
-msgstr ""
+msgstr "DEFAULT_MAIN_FONT"
 
 #: ../src/celestia/celestiacore.cpp:2834
 msgid "Error loading font; text will not be visible.\n"
@@ -679,11 +678,11 @@ msgstr "Erro ao carregar a fonte; o texto não será visível.\n"
 
 #: ../src/celestia/celestiacore.cpp:2836
 msgid "DEFAULT_TITLE_FONT"
-msgstr ""
+msgstr "DEFAULT_TITLE_FONT"
 
 #: ../src/celestia/celestiacore.cpp:2862
 msgid "DEFAULT_LABEL_FONT"
-msgstr ""
+msgstr "DEFAULT_LABEL_FONT"
 
 #: ../src/celestia/celestiacore.cpp:3160
 msgid "Invalid URL"
@@ -1101,19 +1100,22 @@ msgstr "Gravando"
 msgid "F11 Start/Pause    F12 Stop"
 msgstr "F11 Iniciar/Pausar    F12 Parar"
 
-#. TRANSLATORS: this is a part of phrases "Loading {} catalog", "Skipping {} catalog"
+#. TRANSLATORS: this is a part of phrases "Loading {} catalog", "Skipping {}
+#. catalog"
 #: ../src/celestia/loaddso.cpp:49
 msgctxt "catalog"
 msgid "deep sky"
 msgstr "céu profundo"
 
-#. TRANSLATORS: this is a part of phrases "Loading {} catalog", "Skipping {} catalog"
+#. TRANSLATORS: this is a part of phrases "Loading {} catalog", "Skipping {}
+#. catalog"
 #: ../src/celestia/loadsso.cpp:50
 msgctxt "catalog"
 msgid "solar system"
 msgstr "sistema solar"
 
-#. TRANSLATORS: this is a part of phrases "Loading {} catalog", "Skipping {} catalog"
+#. TRANSLATORS: this is a part of phrases "Loading {} catalog", "Skipping {}
+#. catalog"
 #: ../src/celestia/loadstars.cpp:52
 msgctxt "catalog"
 msgid "star"
@@ -1636,42 +1638,47 @@ msgstr "Saturação da iluminação colorida:"
 
 #. ectx: property (title), widget (QGroupBox, atmosphereRenderingGroupBox)
 #: ../src/celestia/qt/preferences.ui:991
-#, fuzzy
 msgid "Atmosphere"
-msgstr "Atmosferas"
+msgstr "Atmosfera"
 
-#. ectx: property (text), widget (QCheckBox, separateRayleighMieScaleHeightsCheck)
+#. ectx: property (text), widget (QCheckBox,
+#. separateRayleighMieScaleHeightsCheck)
 #: ../src/celestia/qt/preferences.ui:997
 msgid "Separate Rayleigh and Mie scale heights"
-msgstr ""
+msgstr "Alturas de escala Mie e Rayleigh separadas"
 
-#. ectx: property (toolTip), widget (QCheckBox, separateRayleighMieScaleHeightsCheck)
+#. ectx: property (toolTip), widget (QCheckBox,
+#. separateRayleighMieScaleHeightsCheck)
 #: ../src/celestia/qt/preferences.ui:1000
 msgid ""
 "Use separate Rayleigh and Mie scale heights for atmosphere definitions that "
 "provide legacy fallback values."
 msgstr ""
+"Utilizar alturas de escala de Rayleigh e Mie distintas para definições de "
+"atmosfera que fornecem valores alternativos legados."
 
 #. ectx: property (text), widget (QLabel, atmosphereSegmentCountLabel)
 #: ../src/celestia/qt/preferences.ui:1009
-#, fuzzy
 msgid "Atmosphere segments:"
-msgstr "Atmosferas"
+msgstr "Segmentos de atmosfera:"
 
 #. ectx: property (toolTip), widget (QSpinBox, atmosphereSegmentCountSpinBox)
 #: ../src/celestia/qt/preferences.ui:1016
 msgid "Number of integration segments used for atmospheric scattering."
 msgstr ""
+"Quantidade de segmentos de integração utilizados para dispersão atmosférica."
 
 #. ectx: property (text), widget (QLabel, cloudSegmentCountLabel)
 #: ../src/celestia/qt/preferences.ui:1033
 msgid "Cloud segments:"
-msgstr ""
+msgstr "Segmentos de nuvens:"
 
 #. ectx: property (toolTip), widget (QSpinBox, cloudSegmentCountSpinBox)
 #: ../src/celestia/qt/preferences.ui:1040
 msgid "Number of integration segments used for atmospheric effects on clouds."
 msgstr ""
+"Quantidade de segmentos de integração utilizados para efeitos atmosféricos "
+"nas nuvens."
 
 #. ectx: property (title), widget (QGroupBox, renderPathGroupBox)
 #: ../src/celestia/qt/preferences.ui:1058
@@ -1691,7 +1698,7 @@ msgstr "Renderização sRGB:"
 #. ectx: property (text), widget (QLabel, toneMappingLabel)
 #: ../src/celestia/qt/preferences.ui:1087
 msgid "Tone mapping:"
-msgstr ""
+msgstr "Mapeamento de tons:"
 
 #. ectx: property (toolTip), widget (QComboBox, toneMappingCombo)
 #: ../src/celestia/qt/preferences.ui:1094
@@ -1699,6 +1706,8 @@ msgid ""
 "Softly roll off HDR highlights instead of clipping them to white. Only "
 "affects sRGB rendering."
 msgstr ""
+"Suaviza a transição de realces no HDR, em vez de cortá-los no branco. Apenas"
+" a renderização em sRGB é afetada."
 
 #. ectx: property (text), widget (QLabel, toneMappingExposureLabel)
 #. ectx: property (text), widget (QLabel, psfExposureLabel)
@@ -1707,12 +1716,15 @@ msgstr ""
 msgid "Exposure:"
 msgstr "Exposição:"
 
-#. ectx: property (toolTip), widget (QDoubleSpinBox, toneMappingExposureSpinBox)
+#. ectx: property (toolTip), widget (QDoubleSpinBox,
+#. toneMappingExposureSpinBox)
 #: ../src/celestia/qt/preferences.ui:1112
 msgid ""
 "Exposure of the HDR tone mapper. Only affects sRGB rendering in Manual tone "
 "mapping mode."
 msgstr ""
+"Exposição do mapeador de tons do HDR. Afeta apenas a renderização em sRGB no"
+" modo de mapeamento de tons manual."
 
 #. ectx: property (title), widget (QGroupBox, starStyleGroupBox)
 #: ../src/celestia/qt/preferences.ui:1169
@@ -1753,12 +1765,10 @@ msgstr "Raio do ponto (pt):"
 #. ectx: property (toolTip), widget (QDoubleSpinBox, psfRadiusSpinBox)
 #: ../src/celestia/qt/preferences.ui:1218
 msgid ""
-"Radius of the unresolved star disc in points. Larger values make every star "
-"appear bigger while conserving the flux.\n"
+"Radius of the unresolved star disc in points. Larger values make every star appear bigger while conserving the flux.\n"
 "Valid range: 1.0 to 10.0."
 msgstr ""
-"Raio do disco estelar não resolvido, em pontos. Valores mais altos fazem as "
-"estrelas parecem maiores enquanto mantêm o fluxo constante.\n"
+"Raio do disco estelar não resolvido, em pontos. Valores mais altos fazem as estrelas parecem maiores enquanto mantêm o fluxo constante.\n"
 "Faixa válida: 1.0 a 10.0."
 
 #. ectx: property (text), widget (QLabel, psfOptimizationLabel)
@@ -1769,13 +1779,10 @@ msgstr "Compactação do brilho:"
 #. ectx: property (toolTip), widget (QDoubleSpinBox, psfOptimizationSpinBox)
 #: ../src/celestia/qt/preferences.ui:1252
 msgid ""
-"Controls how tightly the eye-PSF bloom is confined around each bright star. "
-"Higher values keep the glow compact; lower values let it spread further.\n"
+"Controls how tightly the eye-PSF bloom is confined around each bright star. Higher values keep the glow compact; lower values let it spread further.\n"
 "Valid range: 0.05 to 1.0."
 msgstr ""
-"Controla o grau de confinamento do bloom ao redor de estrelas brilhantes. "
-"Valores maiores mantêm o brilho compacto; valores menores permitem que ele "
-"se espalhe mais.\n"
+"Controla o grau de confinamento do bloom ao redor de estrelas brilhantes. Valores maiores mantêm o brilho compacto; valores menores permitem que ele se espalhe mais.\n"
 "Faixa válida: 0.05 a 1.0."
 
 #. ectx: property (text), widget (QLabel, psfMaxIrradianceLabel)
@@ -1800,12 +1807,10 @@ msgstr "Corte de estrelas fracas:"
 #. ectx: property (toolTip), widget (QDoubleSpinBox, psfDimClipFactorSpinBox)
 #: ../src/celestia/qt/preferences.ui:1320
 msgid ""
-"Hyperbolic soft-clip on dim stars; higher values cull more dim stars for "
-"performance.\n"
+"Hyperbolic soft-clip on dim stars; higher values cull more dim stars for performance.\n"
 "Valid range: 1.0 to 100.0."
 msgstr ""
-"Corte suave hiperbólico de estrelas fracas; valores maiores eliminam mais "
-"estrelas para melhor desempenho.\n"
+"Corte suave hiperbólico de estrelas fracas; valores maiores eliminam mais estrelas para melhor desempenho.\n"
 "Faixa válida: 1.0 a 100.0."
 
 #. ectx: property (toolTip), widget (QDoubleSpinBox, psfExposureSpinBox)
@@ -1825,15 +1830,13 @@ msgstr "Cor das estrelas"
 
 #. ectx: attribute (title), widget (QWidget, timeTab)
 #: ../src/celestia/qt/preferences.ui:1448
-#, fuzzy
 msgid "Information"
-msgstr "Texto Informativo"
+msgstr "Informação"
 
 #. ectx: property (text), widget (QLabel, timeZoneLabel)
 #: ../src/celestia/qt/preferences.ui:1457
-#, fuzzy
 msgid "Time zone:"
-msgstr "Fuso Horário: "
+msgstr "Fuso horário:"
 
 #. ectx: property (text), widget (QLabel, label_3)
 #: ../src/celestia/qt/preferences.ui:1467
@@ -1842,9 +1845,8 @@ msgstr "Formato de exibição de data:"
 
 #. ectx: property (text), widget (QLabel, hudDetailLabel)
 #: ../src/celestia/qt/preferences.ui:1477
-#, fuzzy
 msgid "Information text:"
-msgstr "Texto Informativo"
+msgstr "Texto informativo:"
 
 #. TRANSLATORS: fps == frames per second
 #: ../src/celestia/qt/qtappwin.cpp:211
@@ -1864,8 +1866,8 @@ msgstr "Erro ao obter o caminho para o nome do arquivo de log!"
 
 #: ../src/celestia/qt/qtappwin.cpp:270
 msgid ""
-"Celestia is unable to run because the data directory was not found, probably "
-"due to improper installation."
+"Celestia is unable to run because the data directory was not found, probably"
+" due to improper installation."
 msgstr ""
 "O Celestia não pode ser executado porque o diretório de dados não foi "
 "encontrado, provavelmente devido a uma instalação incorreta."
@@ -1876,12 +1878,10 @@ msgstr "Acesso de Script ao Sistema"
 
 #: ../src/celestia/qt/qtappwin.cpp:297
 msgid ""
-"This script requests permission to read/write files and execute external "
-"programs. Allowing this can be dangerous.\n"
+"This script requests permission to read/write files and execute external programs. Allowing this can be dangerous.\n"
 "Do you trust the script and want to allow this?"
 msgstr ""
-"Este script solicita permissão para ler/gravar arquivos e executar programas "
-"externos. Permitir isso pode ser perigoso.\n"
+"Este script solicita permissão para ler/gravar arquivos e executar programas externos. Permitir isso pode ser perigoso.\n"
 "Você confia no script e deseja permitir isso?"
 
 #: ../src/celestia/qt/qtappwin.cpp:365
@@ -1902,7 +1902,8 @@ msgstr "Sistema Solar"
 msgid "Deep Sky Objects"
 msgstr "Objetos do Céu Profundo"
 
-#: ../src/celestia/qt/qtappwin.cpp:407 ../src/celestia/qt/qteventfinder.cpp:378
+#: ../src/celestia/qt/qtappwin.cpp:407
+#: ../src/celestia/qt/qteventfinder.cpp:378
 #: ../src/celestia/qt/qteventfinder.cpp:388
 msgid "Event Finder"
 msgstr "Buscador de Eventos"
@@ -2009,32 +2010,34 @@ msgstr "Novo favorito"
 #: ../src/celestia/qt/qtappwin.cpp:1199
 #, qt-format
 msgid ""
-"<html><h1>Celestia 1.7.0 </h1><p>Development snapshot, commit <b>%1</b>.</"
-"p><p>Built for %2 bit CPU<br>Using %3 %4<br>Built against Qt library: "
-"%5<br>NAIF kernels are %7<br>AVIF images are %8<br>Runtime Qt version: %6</"
-"p><p>Copyright (C) 2001-2025 by the Celestia Development Team.<br>Celestia "
-"is free software. You can redistribute it and/or modify it under the terms "
-"of the GNU General Public License as published by the Free Software "
-"Foundation; either version 2 of the License, or (at your option) any later "
-"version.</p><p>Main site: <a href=\"https://celestiaproject.space/\">https://"
-"celestiaproject.space/</a><br>Forum: <a href=\"https://celestiaproject.space/"
-"forum/\">https://celestiaproject.space/forum/</a><br>GitHub project: <a "
-"href=\"https://github.com/CelestiaProject/Celestia\">https://github.com/"
-"CelestiaProject/Celestia</a></p></html>"
+"<html><h1>Celestia 1.7.0 </h1><p>Development snapshot, commit "
+"<b>%1</b>.</p><p>Built for %2 bit CPU<br>Using %3 %4<br>Built against Qt "
+"library: %5<br>NAIF kernels are %7<br>AVIF images are %8<br>Runtime Qt "
+"version: %6</p><p>Copyright (C) 2001-2025 by the Celestia Development "
+"Team.<br>Celestia is free software. You can redistribute it and/or modify it"
+" under the terms of the GNU General Public License as published by the Free "
+"Software Foundation; either version 2 of the License, or (at your option) "
+"any later version.</p><p>Main site: <a "
+"href=\"https://celestiaproject.space/\">https://celestiaproject.space/</a><br>Forum:"
+" <a "
+"href=\"https://celestiaproject.space/forum/\">https://celestiaproject.space/forum/</a><br>GitHub"
+" project: <a "
+"href=\"https://github.com/CelestiaProject/Celestia\">https://github.com/CelestiaProject/Celestia</a></p></html>"
 msgstr ""
-"<html><h1>Celestia 1.7.0 </h1><p>Versão de desenvolvimento, commit <b>%1</b>."
-"</p><p>Compilado para CPU de %2 bits<br>Usando %3 %4<br>Compilado com a "
-"biblioteca Qt: %5<br>Kernels NAIF %7<br>Imagens AVIF %8<br>Versão de tempo "
-"de execução Qt: %6</p><p>Copyright (C) 2001-2025 pela Equipe de "
+"<html><h1>Celestia 1.7.0 </h1><p>Versão de desenvolvimento, commit "
+"<b>%1</b>.</p><p>Compilado para CPU de %2 bits<br>Usando %3 %4<br>Compilado "
+"com a biblioteca Qt: %5<br>Kernels NAIF %7<br>Imagens AVIF %8<br>Versão de "
+"tempo de execução Qt: %6</p><p>Copyright (C) 2001-2025 pela Equipe de "
 "Desenvolvimento do Celestia.<br>O Celestia é um software livre. Você pode "
 "redistribuí-lo e/ou modificá-lo sob os termos da GNU General Public License "
 "conforme publicada pela Free Software Foundation; tanto a versão 2 da "
 "licença, quanto (a seu critério) qualquer versão posterior.</p><p>Site "
-"principal: <a href=\"https://celestiaproject.space/\">https://"
-"celestiaproject.space/</a><br>Fórum: <a href=\"https://celestiaproject.space/"
-"forum/\">https://celestiaproject.space/forum/</a><br>Projeto no GitHub: <a "
-"href=\"https://github.com/CelestiaProject/Celestia\">https://github.com/"
-"CelestiaProject/Celestia</a></p></html>"
+"principal: <a "
+"href=\"https://celestiaproject.space/\">https://celestiaproject.space/</a><br>Fórum:"
+" <a "
+"href=\"https://celestiaproject.space/forum/\">https://celestiaproject.space/forum/</a><br>Projeto"
+" no GitHub: <a "
+"href=\"https://github.com/CelestiaProject/Celestia\">https://github.com/CelestiaProject/Celestia</a></p></html>"
 
 #: ../src/celestia/qt/qtappwin.cpp:1235
 msgid "Unknown compiler"
@@ -2240,16 +2243,16 @@ msgstr "&Favoritos"
 #. ***** View menu *****
 #: ../src/celestia/qt/qtappwin.cpp:1534
 msgid "&View"
-msgstr "Te&la"
+msgstr "&Visualização"
 
 #. ***** MultiView menu *****
 #: ../src/celestia/qt/qtappwin.cpp:1537
 msgid "&MultiView"
-msgstr "&Multitela"
+msgstr "&Multivisualização"
 
 #: ../src/celestia/qt/qtappwin.cpp:1540
 msgid "Split view vertically"
-msgstr "Dividir a Tela Verticalmente"
+msgstr "Dividir a Visualização Verticalmente"
 
 #: ../src/celestia/qt/qtappwin.cpp:1541
 msgid "Ctrl+U"
@@ -2257,7 +2260,7 @@ msgstr "Ctrl+U"
 
 #: ../src/celestia/qt/qtappwin.cpp:1546
 msgid "Split view horizontally"
-msgstr "Dividir a Tela Horizontalmente"
+msgstr "Dividir a Visualização Horizontalmente"
 
 #: ../src/celestia/qt/qtappwin.cpp:1547
 msgid "Ctrl+R"
@@ -2265,7 +2268,7 @@ msgstr "Ctrl+R"
 
 #: ../src/celestia/qt/qtappwin.cpp:1552
 msgid "Cycle views"
-msgstr "Alternar entre Telas"
+msgstr "Alternar entre Visualizações"
 
 #: ../src/celestia/qt/qtappwin.cpp:1553
 msgid "Tab"
@@ -2273,7 +2276,7 @@ msgstr "Tab"
 
 #: ../src/celestia/qt/qtappwin.cpp:1558
 msgid "Single view"
-msgstr "Tela Única"
+msgstr "Visualização Única"
 
 #: ../src/celestia/qt/qtappwin.cpp:1559
 msgid "Ctrl+D"
@@ -2281,7 +2284,7 @@ msgstr "Ctrl+D"
 
 #: ../src/celestia/qt/qtappwin.cpp:1564
 msgid "Delete view"
-msgstr "Excluir Tela"
+msgstr "Excluir Visualização"
 
 #: ../src/celestia/qt/qtappwin.cpp:1565
 msgid "Delete"
@@ -2439,7 +2442,7 @@ msgstr "C"
 
 #: ../src/celestia/qt/qtcelestiaactions.cpp:127
 msgid "B"
-msgstr "L"
+msgstr "B"
 
 #: ../src/celestia/qt/qtcelestiaactions.cpp:128
 msgid "Constellation boundaries"
@@ -2462,7 +2465,7 @@ msgstr "Luas Menores"
 #. Label actions
 #: ../src/celestia/qt/qtcelestiaactions.cpp:172
 msgid "L"
-msgstr "N"
+msgstr "L"
 
 #. galaxiesAction->setShortcut(QString("U"));
 #: ../src/celestia/qt/qtcelestiaactions.cpp:185
@@ -2532,7 +2535,7 @@ msgstr "Atraso de Viagem da Luz"
 #: ../src/celestia/qt/qtcelestiaactions.cpp:462
 #, qt-format
 msgid "Star exposure: %L1"
-msgstr ""
+msgstr "Exposição das estrelas: %L1"
 
 #: ../src/celestia/qt/qtcelestiaactions.cpp:470
 #, qt-format
@@ -2574,11 +2577,11 @@ msgstr "Tipo"
 #. Buttons to select filtering criterion for stars
 #: ../src/celestia/qt/qtcelestialbrowser.cpp:411
 msgid "Closest Stars"
-msgstr "Estrelas mais Próximas"
+msgstr "Estrelas Mais Próximas"
 
 #: ../src/celestia/qt/qtcelestialbrowser.cpp:415
 msgid "Brightest Stars"
-msgstr "Estrelas mais Brilhantes"
+msgstr "Estrelas Mais Brilhantes"
 
 #. Additional filtering controls
 #: ../src/celestia/qt/qtcelestialbrowser.cpp:425
@@ -3082,11 +3085,11 @@ msgstr "Desativada"
 
 #: ../src/celestia/qt/qtpreferencesdialog.cpp:241
 msgid "Off"
-msgstr ""
+msgstr "Desativado"
 
 #: ../src/celestia/qt/qtpreferencesdialog.cpp:242
 msgid "Manual exposure"
-msgstr ""
+msgstr "Exposição manual"
 
 #: ../src/celestia/qt/qtpreferencesdialog.cpp:311
 msgid "Blackbody D65"
@@ -3112,7 +3115,7 @@ msgstr "Tempo Universal"
 #: ../src/celestia/qt/qtpreferencesdialog.cpp:326
 #: ../src/celestia/qt/qtsettimedialog.cpp:75
 msgid "Local Time"
-msgstr "Tempo Local"
+msgstr "Hora Local"
 
 #: ../src/celestia/qt/qtpreferencesdialog.cpp:334
 msgid "Local format"
@@ -3124,11 +3127,11 @@ msgstr "Nome do fuso horário"
 
 #: ../src/celestia/qt/qtpreferencesdialog.cpp:337
 msgid "UTC offset"
-msgstr "Desvio em relação ao UTC"
+msgstr "Diferença em relação ao UTC"
 
 #: ../src/celestia/qt/qtpreferencesdialog.cpp:338
 msgid "ISO 8601"
-msgstr ""
+msgstr "ISO 8601"
 
 #: ../src/celestia/qt/qtpreferencesdialog.cpp:347
 msgid "Terse"
@@ -3538,8 +3541,7 @@ msgstr "Falha na leitura do BMP '{}' - bits por pixel inválidos {}\n"
 #: ../src/celimage/bmp.cpp:173
 #, c++-format
 msgid "BMP read failure '{}' - compressed images are not supported\n"
-msgstr ""
-"Falha na leitura do BMP '{}' - imagens comprimidas não são suportadas\n"
+msgstr "Falha na leitura do BMP '{}' - imagens comprimidas não são suportadas\n"
 
 #: ../src/celimage/bmp.cpp:194
 #, c++-format
@@ -3767,609 +3769,3 @@ msgstr "Ordem de bytes {} não suportada, esperada {}.\n"
 #, c++-format
 msgid "Unsupported digits number {}, expected {}.\n"
 msgstr "Quantidade de dígitos {} não suportada, esperados {}.\n"
-
-#~ msgid "OpenGL 2.1"
-#~ msgstr "OpenGL 2.1"
-
-#~ msgid "Placeholder"
-#~ msgstr "Reservado"
-
-#~ msgid "Capture &Image...\tF10"
-#~ msgstr "Capturar &Imagem...\tF10"
-
-#~ msgid "Capture &Movie...\tShift+F10"
-#~ msgstr "Capturar &Vídeo...\tShift+F10"
-
-#~ msgid "Select &Sol\tH"
-#~ msgstr "Selecionar o &Sol\tH"
-
-#~ msgid "Tour G&uide..."
-#~ msgstr "Guia de E&xcursão..."
-
-#~ msgid "Select &Object..."
-#~ msgstr "Selecionar &Objeto..."
-
-#~ msgid "&Center Selection\tC"
-#~ msgstr "&Centralizar a Seleção\tC"
-
-#~ msgid "&Go to Selection\tG"
-#~ msgstr "&Ir para a Seleção\tG"
-
-#~ msgid "&Follow Selection\tF"
-#~ msgstr "S&eguir a Seleção\tF"
-
-#~ msgid "S&ync Orbit Selection\tY"
-#~ msgstr "Ó&rbita Síncrona em torno da Seleção\tY"
-
-#~ msgid "&Track Selection\tT"
-#~ msgstr "&Rastrear a Seleção\tT"
-
-#~ msgid "Solar System &Browser..."
-#~ msgstr "&Navegador do Sistema Solar..."
-
-#~ msgid "Star B&rowser..."
-#~ msgstr "N&avegador Estelar..."
-
-#~ msgid "&Eclipse Finder"
-#~ msgstr "&Buscador de Eclipses"
-
-#~ msgid "10x &Faster\tL"
-#~ msgstr "10x mais &Rápido\tL"
-
-#~ msgid "10x &Slower\tK"
-#~ msgstr "10x mais &Devagar"
-
-#~ msgid "Free&ze\tSpace"
-#~ msgstr "Pau&sar\tEspaço"
-
-#~ msgid "&Real Time\t\\"
-#~ msgstr "Tempo &Real\t\\"
-
-#~ msgid "Re&verse Time\tJ"
-#~ msgstr "In&verter o Tempo\tJ"
-
-#~ msgid "Set &Time..."
-#~ msgstr "Definir &Hora..."
-
-#~ msgid "Show Local Time"
-#~ msgstr "Mostrar a Hora Local"
-
-#~ msgid "&Render"
-#~ msgstr "&Renderização"
-
-#~ msgid "Select Display Mode..."
-#~ msgstr "Escolher Modo de Exibição..."
-
-#~ msgid "Toggle Full Screen\tAlt+Enter"
-#~ msgstr "Alternar Tela Cheia\tAlt+Enter"
-
-#~ msgid "View Options..."
-#~ msgstr "Opções de Visualização..."
-
-#~ msgid "Locations..."
-#~ msgstr "Localizações..."
-
-#~ msgid "More Stars Visible\t]"
-#~ msgstr "Mais Estrelas Visíveis\t]"
-
-#~ msgid "Fewer Stars Visible\t["
-#~ msgstr "Menos Estrelas Visíveis\t["
-
-#~ msgid "Auto Magnitude\tCtrl+Y"
-#~ msgstr "Magnitude Automática\tCtrl+Y"
-
-#~ msgid "&Points"
-#~ msgstr "&Pontos"
-
-#~ msgid "&Fuzzy Points"
-#~ msgstr "Pontos &Indistintos"
-
-#~ msgid "Scaled &Discs"
-#~ msgstr "&Discos em Escala"
-
-#~ msgid "Point &Spread Function"
-#~ msgstr "&Função de Dispersão de Ponto"
-
-#~ msgid "Star &Color"
-#~ msgstr "Cor das &Estrelas"
-
-#~ msgid "&Ambient Light"
-#~ msgstr "Luz &Ambiente"
-
-#~ msgid "&No"
-#~ msgstr "&Nenhuma"
-
-#~ msgid "&Weakly"
-#~ msgstr "&Fraca"
-
-#~ msgid "&Moderately"
-#~ msgstr "&Moderada"
-
-#~ msgid "&Texture Resolution"
-#~ msgstr "&Resolução de Textura"
-
-#~ msgid "&Low"
-#~ msgstr "&Baixa"
-
-#~ msgid "&Medium"
-#~ msgstr "&Média"
-
-#~ msgid "&High"
-#~ msgstr "&Alta"
-
-#~ msgid "Antialiasing\tCtrl+X"
-#~ msgstr "Anti-aliasing\tCtrl+X"
-
-#~ msgid "Split &Horizontally\tCtrl+R"
-#~ msgstr "Dividir &Horizontalmente\tCtrl+R"
-
-#~ msgid "Split &Vertically\tCtrl+U"
-#~ msgstr "Dividir &Verticalmente\tCtrl+U"
-
-#~ msgid "&Delete Active View\tDEL"
-#~ msgstr "&Excluir Tela Ativa\tDEL"
-
-#~ msgid "&Single View\tCtrl+D"
-#~ msgstr "Tela &Única\tCtrl+D"
-
-#~ msgid "Show &Frames"
-#~ msgstr "Mostrar as &Bordas"
-
-#~ msgid "Synchronize &Time"
-#~ msgstr "Sincronizar o &Tempo"
-
-#~ msgid "&Add Bookmarks..."
-#~ msgstr "&Adicionar Favoritos..."
-
-#~ msgid "&Organize Bookmarks..."
-#~ msgstr "&Organizar Favoritos..."
-
-#~ msgid "User &Guide"
-#~ msgstr "Manual do &Usuário"
-
-#~ msgid "&Controls"
-#~ msgstr "&Controles"
-
-#~ msgid "&OpenGL Info"
-#~ msgstr "Informações da &OpenGL"
-
-#~ msgid "&License"
-#~ msgstr "&Licença"
-
-#~ msgid "&About Celestia"
-#~ msgstr "&Sobre o Celestia"
-
-#~ msgid "OK"
-#~ msgstr "OK"
-
-#~ msgid "Celestia"
-#~ msgstr "Celestia"
-
-#~ msgid "1.7.0"
-#~ msgstr "1.7.0"
-
-#~ msgid "Copyright (C) 2001-2021, Celestia Development Team"
-#~ msgstr "Copyright (C) 2001-2021, Equipe de Desenvolvimento do Celestia"
-
-#~ msgid "Celestia is free software and comes with absolutely no warranty."
-#~ msgstr "O Celestia é um software livre e não vem com nenhuma garantia."
-
-#~ msgid "Authors"
-#~ msgstr "Autores"
-
-#~ msgid "Chris Laurel"
-#~ msgstr "Chris Laurel"
-
-#~ msgid "Clint Weisbrod"
-#~ msgstr "Clint Weisbrod"
-
-#~ msgid "Fridger Schrempp"
-#~ msgstr "Fridger Schrempp"
-
-#~ msgid "Christophe Teyssier"
-#~ msgstr "Christophe Teyssier"
-
-#~ msgid "Grant Hutchison"
-#~ msgstr "Grant Hutchison"
-
-#~ msgid "Pat Suwalski"
-#~ msgstr "Pat Suwalski"
-
-#~ msgid "Toti"
-#~ msgstr "Toti"
-
-#~ msgid "Da Woon Jung"
-#~ msgstr "Da Woon Jung"
-
-#~ msgid "Hank Ramsey"
-#~ msgstr "Hank Ramsey"
-
-#~ msgid "Bob Ippolito"
-#~ msgstr "Bob Ippolito"
-
-#~ msgid "Vincent Giangiulio"
-#~ msgstr "Vincent Giangiulio"
-
-#~ msgid "Andrew Tribick"
-#~ msgstr "Andrew Tribick"
-
-#~ msgid "Add Bookmark"
-#~ msgstr "Adicionar Favorito"
-
-#~ msgid "Create in >>"
-#~ msgstr "Criar em >>"
-
-#~ msgid "New Folder..."
-#~ msgstr "Nova Pasta..."
-
-#~ msgid "Add New Bookmark Folder"
-#~ msgstr "Adicionar Nova Pasta de Favoritos"
-
-#~ msgid "Folder Name"
-#~ msgstr "Nome da Pasta"
-
-#~ msgid "Celestia Controls"
-#~ msgstr "Controles do Celestia"
-
-#~ msgid "Select Display Mode"
-#~ msgstr "Escolher Modo de Exibição"
-
-#~ msgid "Resolution"
-#~ msgstr "Resolução"
-
-#~ msgid "Eclipse Finder"
-#~ msgstr "Buscador de Eclipses"
-
-#~ msgid "Compute"
-#~ msgstr "Calcular"
-
-#~ msgid "Set Date and Go to Planet"
-#~ msgstr "Definir Data e Ir para Planeta"
-
-#~ msgid "Close"
-#~ msgstr "Fechar"
-
-#~ msgid "From:"
-#~ msgstr "De:"
-
-#~ msgid "To:"
-#~ msgstr "Para:"
-
-#~ msgid "On:"
-#~ msgstr "Em:"
-
-#~ msgid "Search parameters"
-#~ msgstr "Parâmetros de busca"
-
-#~ msgid "Solar Eclipses"
-#~ msgstr "Eclipses Solares"
-
-#~ msgid "Lunar Eclipses"
-#~ msgstr "Eclipses Lunares"
-
-#~ msgid "Select Object"
-#~ msgstr "Selecionar Objeto"
-
-#~ msgid "Object Name"
-#~ msgstr "Nome do Objeto"
-
-#~ msgid "OpenGL Driver Info"
-#~ msgstr "Informações do Driver OpenGL"
-
-#~ msgid "Go to Object"
-#~ msgstr "Ir para Objeto"
-
-#~ msgid "Object"
-#~ msgstr "Objeto"
-
-#~ msgid "Long."
-#~ msgstr "Long."
-
-#~ msgid "Lat."
-#~ msgstr "Lat."
-
-#~ msgid "Distance"
-#~ msgstr "Distância"
-
-#~ msgid "License"
-#~ msgstr "Licença"
-
-#~ msgid "Landing Sites"
-#~ msgstr "Locais de Pouso"
-
-#~ msgid "Montes (Mountains)"
-#~ msgstr "Montes (Montanhas)"
-
-#~ msgid "Maria (Seas)"
-#~ msgstr "Maria (Mares)"
-
-#~ msgid "Valles (Valleys)"
-#~ msgstr "Valles (Vales)"
-
-#~ msgid "Terrae (Land masses)"
-#~ msgstr "Terrae (Massas de Terra)"
-
-#~ msgid "Label Features"
-#~ msgstr "Nomear os Detalhes"
-
-#~ msgid "Show Features"
-#~ msgstr "Mostrar os Detalhes"
-
-#~ msgid "Show Label"
-#~ msgstr "Mostrar Nome"
-
-#~ msgid "Minimum Labeled Feature Size"
-#~ msgstr "Tamanho Mínimo dos Detalhes Nomeados"
-
-#~ msgid "Size:"
-#~ msgstr "Tamanho:"
-
-#~ msgid "Codec:"
-#~ msgstr "Codec:"
-
-#~ msgid "Rename..."
-#~ msgstr "Renomear..."
-
-#~ msgid "Rename Bookmark or Folder"
-#~ msgstr "Renomear Favorito ou Pasta"
-
-#~ msgid "New Name"
-#~ msgstr "Novo Nome"
-
-#~ msgid "Set Simulation Time"
-#~ msgstr "Definir Hora da Simulação"
-
-#~ msgid "Format: "
-#~ msgstr "Formato: "
-
-#~ msgid "Set To Current Time"
-#~ msgstr "Ajustar para a Hora Atual"
-
-#~ msgid "Solar System Browser"
-#~ msgstr "Navegador do Sistema Solar"
-
-#~ msgid "&Go To"
-#~ msgstr "&Ir para"
-
-#~ msgid "Solar System Objects"
-#~ msgstr "Objetos do Sistema Solar"
-
-#~ msgid "Star Browser"
-#~ msgstr "Navegador Estelar"
-
-#~ msgid "Nearest"
-#~ msgstr "Mais Próximas"
-
-#~ msgid "Brightest"
-#~ msgstr "Mais Brilhantes"
-
-#~ msgid "With planets"
-#~ msgstr "Com Planetas"
-
-#~ msgid "&Refresh"
-#~ msgstr "&Atualizar"
-
-#~ msgid "Star Search Criteria"
-#~ msgstr "Critério de Busca de Estrelas"
-
-#~ msgid "Maximum Stars Displayed in List"
-#~ msgstr "Máximo de Estrelas Exibidas na Lista"
-
-#~ msgid "View Options"
-#~ msgstr "Opções de Visualização"
-
-#~ msgid "Show:"
-#~ msgstr "Mostrar:"
-
-#~ msgid "Rings"
-#~ msgstr "Anéis"
-
-#~ msgid "Display:"
-#~ msgstr "Exibição:"
-
-#~ msgid "Ecliptic Line"
-#~ msgstr "Linha da Eclíptica"
-
-#~ msgid "Body / Orbit / Label display"
-#~ msgstr "Exibição de Corpo / Órbita / Nome"
-
-#~ msgid "Latin Names"
-#~ msgstr "Nomes em Latim"
-
-#~ msgid "(empty)"
-#~ msgstr "(vazio)"
-
-#~ msgid "Invisibles"
-#~ msgstr "Invisíveis"
-
-#~ msgid "&Info"
-#~ msgstr "&Informação"
-
-#~ msgid "Show Body Axes"
-#~ msgstr "Mostrar os Eixos do Corpo"
-
-#~ msgid "Show Frame Axes"
-#~ msgstr "Mostrar os Eixos do Referencial"
-
-#~ msgid "Show Sun Direction"
-#~ msgstr "Mostrar a Direção do Sol"
-
-#~ msgid "Show Velocity Vector"
-#~ msgstr "Mostrar o Vetor de Velocidade"
-
-#~ msgid "Show Planetographic Grid"
-#~ msgstr "Mostrar a Grade Planetográfica"
-
-#~ msgid "Show Terminator"
-#~ msgstr "Mostrar o Terminador"
-
-#~ msgid "&Satellites"
-#~ msgstr "&Satélites"
-
-#~ msgid "Orbiting Bodies"
-#~ msgstr "Corpos em Órbita"
-
-#~ msgid "Windowed Mode"
-#~ msgstr "Modo de Janela"
-
-#~ msgid "Body"
-#~ msgstr "Corpo"
-
-#~ msgid "Date"
-#~ msgstr "Data"
-
-#~ msgid "Start"
-#~ msgstr "Início"
-
-#~ msgid "JPEG - JFIF Compliant (*.jpg)"
-#~ msgstr "JPEG - Compatível com JFIF (*.jpg)"
-
-#~ msgid "Portable Network Graphics (*.png)"
-#~ msgstr "Portable Network Graphics (*.png)"
-
-#~ msgid "Save As - Specify File to Capture Image"
-#~ msgstr "Salvar Como - Especificar Arquivo para Captura de Imagem"
-
-#~ msgid "Please use a name ending in '.jpg' or '.png'."
-#~ msgstr "Por favor, utilize um nome que termine em '.jpg' ou '.png'."
-
-#~ msgid "Error"
-#~ msgstr "Erro"
-
-#~ msgid "Could not save image file."
-#~ msgstr "Não foi possível salvar o arquivo de imagem."
-
-#~ msgid "Celestia Script (*.celx, *.cel)"
-#~ msgstr "Script do Celestia (*.celx, *.cel)"
-
-#, c++-format
-#~ msgid ""
-#~ "License file missing!\n"
-#~ "See {}"
-#~ msgstr ""
-#~ "Arquivo de licença ausente!\n"
-#~ "Veja {}"
-
-#~ msgid "Unable to switch to full screen mode; running in window mode"
-#~ msgstr ""
-#~ "Não foi possível alternar para o modo de tela cheia; executando em modo "
-#~ "de janela"
-
-#~ msgid "Fatal Error"
-#~ msgstr "Erro Fatal"
-
-#~ msgid "Directory expected after --dir"
-#~ msgstr "Diretório esperado após --dir"
-
-#~ msgid "Celestia Command Line Error"
-#~ msgstr "Erro na Linha de Comando do Celestia"
-
-#~ msgid "Configuration file name expected after --conf"
-#~ msgstr "Nome do arquivo de configuração esperado após --conf"
-
-#~ msgid "Directory expected after --extrasdir"
-#~ msgstr "Diretório esperado após --extrasdir"
-
-#~ msgid "URL expected after --url"
-#~ msgstr "URL esperado após --url"
-
-#, c++-format
-#~ msgid "Invalid command line option '{}'"
-#~ msgstr "Opção de linha de comando '{}' inválida"
-
-#, c++-format
-#~ msgid "Loading: {}"
-#~ msgstr "Carregando: {}"
-
-#~ msgid "Loading data files..."
-#~ msgstr "Carregando arquivos de dados..."
-
-#, c++-format
-#~ msgid "Could not load localized resources: {}\n"
-#~ msgstr "Não foi possível carregar os recursos localizados: {}\n"
-
-#, c++-format
-#~ msgid "Loaded localized resource: {}\n"
-#~ msgstr "Recurso localizado carregado: {}\n"
-
-#~ msgid "Confugration file missing!"
-#~ msgstr "Arquivo de configuração ausente!"
-
-#~ msgid ""
-#~ "Old favorites file detected.\n"
-#~ "Copy to the new location?"
-#~ msgstr ""
-#~ "Arquivo de favoritos antigo detectado.\n"
-#~ "Copiar para o novo local?"
-
-#~ msgid "Copy favorites?"
-#~ msgstr "Copiar favoritos?"
-
-#~ msgid "Failed to create the application window."
-#~ msgstr "Falha ao criar a janela da aplicação."
-
-#~ msgid "Error locking drop target\n"
-#~ msgstr "Erro ao bloquear o destino de soltura\n"
-
-#~ msgid "Failed to register drop target as OLE object.\n"
-#~ msgstr "Falha ao registrar o destino de soltura como um objeto OLE.\n"
-
-#~ msgid "Could not get appropriate pixel format for OpenGL rendering."
-#~ msgstr ""
-#~ "Não foi possível obter o formato de pixel apropriado para renderização "
-#~ "OpenGL."
-
-#~ msgid "Error getting joystick caps.\n"
-#~ msgstr "Erro ao obter atuadores do joystick.\n"
-
-#, c++-format
-#~ msgid "Using joystick: {}\n"
-#~ msgstr "Usando o joystick: {}\n"
-
-#~ msgid "Loading URL"
-#~ msgstr "Carregando URL"
-
-#~ msgid "Your system doesn't support OpenGL 3.3!"
-#~ msgstr "O seu sistema não é compatível com OpenGL 3.3!"
-
-#~ msgid "Releasing device context failed."
-#~ msgstr "Falha ao liberar o contexto do dispositivo."
-
-#~ msgid "Failed to register the window class."
-#~ msgstr "Falha ao registrar a classe da janela."
-
-#~ msgid "Stop current movie capture before starting another one."
-#~ msgstr "Parar a gravação do vídeo atual antes de iniciar outra."
-
-#~ msgid "Matroska (*.mkv)"
-#~ msgstr "Matroska (*.mkv)"
-
-#~ msgid "Save As - Specify Output File for Capture Movie"
-#~ msgstr "Salvar como - Especificar Arquivo de Saída para Captura de Vídeo"
-
-#~ msgid "Unknown file extension specified for movie capture."
-#~ msgstr ""
-#~ "Extensão de arquivo desconhecida especificada para a captura de vídeo."
-
-#~ msgid "Could not capture movie."
-#~ msgstr "Não foi possível capturar o vídeo."
-
-#, c++-format
-#~ msgid "Error opening registry key: {}\n"
-#~ msgstr "Erro ao abrir a chave do registro: {}\n"
-
-#~ msgid "Saving preferences...\n"
-#~ msgstr "Salvando preferências...\n"
-
-#~ msgid "Opened registry key\n"
-#~ msgstr "Chave do registro aberta\n"
-
-#, c++-format
-#~ msgid "Version: {}"
-#~ msgstr "Versão: {}"
-
-#~ msgid "Time Zone Name"
-#~ msgstr "Fuso Horário"
-
-#~ msgid "UTC Offset"
-#~ msgstr "Desvio em Relação ao UTC"
