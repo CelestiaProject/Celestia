@@ -3115,7 +3115,7 @@ msgstr "Tempo Universal"
 #: ../src/celestia/qt/qtpreferencesdialog.cpp:326
 #: ../src/celestia/qt/qtsettimedialog.cpp:75
 msgid "Local Time"
-msgstr "Tempo Local"
+msgstr "Hora Local"
 
 #: ../src/celestia/qt/qtpreferencesdialog.cpp:334
 msgid "Local format"
