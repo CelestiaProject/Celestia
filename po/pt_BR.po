@@ -3127,7 +3127,7 @@ msgstr "Nome do fuso horário"
 
 #: ../src/celestia/qt/qtpreferencesdialog.cpp:337
 msgid "UTC offset"
-msgstr "Desvio em relação ao UTC"
+msgstr "Diferença em relação ao UTC"
 
 #: ../src/celestia/qt/qtpreferencesdialog.cpp:338
 msgid "ISO 8601"
