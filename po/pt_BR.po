@@ -670,7 +670,7 @@ msgstr "Falha ao inicializar o renderizador"
 
 #: ../src/celestia/celestiacore.cpp:2830
 msgid "DEFAULT_MAIN_FONT"
-msgstr "DEFAULT_MAIN_FONT"
+msgstr ""
 
 #: ../src/celestia/celestiacore.cpp:2834
 msgid "Error loading font; text will not be visible.\n"
@@ -678,11 +678,11 @@ msgstr "Erro ao carregar a fonte; o texto não será visível.\n"
 
 #: ../src/celestia/celestiacore.cpp:2836
 msgid "DEFAULT_TITLE_FONT"
-msgstr "DEFAULT_TITLE_FONT"
+msgstr ""
 
 #: ../src/celestia/celestiacore.cpp:2862
 msgid "DEFAULT_LABEL_FONT"
-msgstr "DEFAULT_LABEL_FONT"
+msgstr ""
 
 #: ../src/celestia/celestiacore.cpp:3160
 msgid "Invalid URL"
