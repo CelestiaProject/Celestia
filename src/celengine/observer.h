@@ -315,6 +315,9 @@ private:
     void convertFrameCoordinates(const ObserverFrame::SharedConstPtr &newFrame);
 
     double              simTime{ 0.0 };
+    // Part of the time steps not yet added to simTime, because it was too
+    // small compared with the spacing of doubles near simTime
+    double              simTimeRemainder{ 0.0 };
 
     // Position, orientation, and velocity in the observer's reference frame
     UniversalCoord      position{ 0.0, 0.0, 0.0 };

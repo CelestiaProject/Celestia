@@ -393,6 +393,7 @@ Observer::Observer(const std::shared_ptr<celestia::engine::ObserverSettings>& se
 /*! Copy constructor. */
 Observer::Observer(const Observer& o) :
     simTime(o.simTime),
+    simTimeRemainder(o.simTimeRemainder),
     position(o.position),
     originalOrientation(o.originalOrientation),
     transformedOrientation(o.transformedOrientation),
@@ -425,6 +426,7 @@ Observer::Observer(const Observer& o) :
 Observer& Observer::operator=(const Observer& o)
 {
     simTime = o.simTime;
+    simTimeRemainder = o.simTimeRemainder;
     position = o.position;
     originalOrientation = o.originalOrientation;
     devicePoseQuaternion = o.devicePoseQuaternion;
@@ -481,6 +483,7 @@ void
 Observer::setTime(double jd)
 {
     simTime = jd;
+    simTimeRemainder = 0.0;
     updateUniversal();
 }
 
@@ -645,9 +648,20 @@ void
 Observer::update(double dt, double timeScale)
 {
     realTime += dt;
-    simTime += (dt / 86400.0) * timeScale;
+    // Far from J2000 the time step of a frame can be smaller than the spacing
+    // of doubles near simTime, so adding it directly rounds it away (time
+    // stops) or up (time runs too fast). Carry the rounding error over to
+    // the next update instead (compensated summation).
+    double step = (dt / 86400.0) * timeScale + simTimeRemainder;
+    double newSimTime = simTime + step;
+    simTimeRemainder = step - (newSimTime - simTime);
+    simTime = newSimTime;
 
-    simTime = std::clamp(simTime, minimumSimTime, maximumSimTime);
+    if (simTime < minimumSimTime || simTime > maximumSimTime)
+    {
+        simTime = std::clamp(simTime, minimumSimTime, maximumSimTime);
+        simTimeRemainder = 0.0;
+    }
 
     bool wasTravelling = observerMode == ObserverMode::Travelling;
     if (wasTravelling)
