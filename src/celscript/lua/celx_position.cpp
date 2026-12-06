@@ -9,9 +9,12 @@
 // as published by the Free Software Foundation; either version 2
 // of the License, or (at your option) any later version.
 
+#include <type_traits>
+
 #include "celx.h"
 #include "celx_internal.h"
 #include "celx_position.h"
+
 #include <Eigen/Geometry>
 
 
@@ -22,10 +25,11 @@ using namespace Eigen;
 // a 128-bit per component universal coordinate
 int position_new(lua_State* l, const UniversalCoord& uc)
 {
-    CelxLua celx(l);
+    static_assert(std::is_trivially_destructible_v<UniversalCoord>, "Destructor required - implement __gc");
 
-    UniversalCoord* ud = static_cast<UniversalCoord*>(lua_newuserdata(l, sizeof(UniversalCoord)));
-    *ud = uc;
+    CelxLua celx(l);
+    if (!celx.newUserData(uc))
+        celx.doError("Memory allocation failure");
 
     celx.setClass(Celx_Position);
 

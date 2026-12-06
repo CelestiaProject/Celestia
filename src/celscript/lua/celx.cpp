@@ -754,7 +754,7 @@ bool LuaState::tick(double dt)
     // this way the script isn't deleted after the second enter, but only
     // when we return from the first enter. OMG.
 
-    // better Solution: defer showing the error-alterter to CelestiaCore, using
+    // better Solution: defer showing the error-alerter to CelestiaCore, using
     // getErrorMessage()
     if (!isAlive())
         return false;
@@ -772,8 +772,8 @@ bool LuaState::tick(double dt)
         if (lua_isnil(state, -1))
         {
             lua_pushstring(state, "celestia-savedrenderflags");
-            void* userData = lua_newuserdata(state, sizeof(RenderFlags));
-            new (userData) RenderFlags(appCore->getRenderer()->getRenderFlags());
+            if (void* userData = lua_newuserdata(state, sizeof(RenderFlags)); userData)
+                std::construct_at(static_cast<RenderFlags*>(userData), appCore->getRenderer()->getRenderFlags());
             lua_settable(state, LUA_REGISTRYINDEX);
             appCore->getRenderer()->setRenderFlags(RenderFlags::ShowNothing);
         }

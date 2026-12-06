@@ -83,10 +83,11 @@ static std::filesystem::path GetScriptPath(lua_State* l)
 // ==================== Celestia-object ====================
 int celestia_new(lua_State* l, CelestiaCore* appCore)
 {
-    CelestiaCore** ud = static_cast<CelestiaCore**>(lua_newuserdata(l, sizeof(CelestiaCore*)));
-    *ud = appCore;
+    CelxLua celx(l);
+    if (!celx.newUserData(appCore))
+        celx.doError("Memory allocation failure");
 
-    Celx_SetClass(l, Celx_Celestia);
+    celx.setClass(Celx_Celestia);
 
     return 1;
 }
