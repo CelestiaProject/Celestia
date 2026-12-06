@@ -1362,7 +1362,7 @@ void CelestiaCore::charEntered(const char *c_p, int modifiers)
         break;
 
     case 'H':
-        sim->setSelection(sim->getUniverse()->getStarCatalog()->find(0));
+        sim->setSelection(sim->getUniverse()->findPath(config->homeObject, {}));
         break;
 
     case 'I':

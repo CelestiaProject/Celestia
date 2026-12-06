@@ -220,6 +220,12 @@ StarTextures
 #  SkipExtras [ ]
 
 #------------------------------------------------------------------------
+# The home object is the one selected when pressing the H key. This value
+# must be a fully-qualified path
+#------------------------------------------------------------------------
+  HomeObject "Sol"
+
+#------------------------------------------------------------------------
 # Font definitions.
 #
 # The following entries define the fonts Celestia will use to display
