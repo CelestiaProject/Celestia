@@ -39,25 +39,15 @@ TourGuideDialog::TourGuideDialog(QWidget *parent, CelestiaCore *appCore) :
     ui.setupUi(this);
 
     destinations = appCore->getDestinations();
-    bool hasDestinations = false;
-    if (destinations != nullptr)
+    for (const auto& dest : destinations)
     {
-        for (const Destination *dest : *destinations)
-        {
-            if (dest == nullptr)
-                continue;
-            hasDestinations = true;
-            ui.selectionComboBox->addItem(QString::fromStdString(dest->name));
-        }
-
-        if (hasDestinations)
-        {
-            auto dest = (*destinations)[0];
-            ui.selectionDescription->setText(QString::fromStdString(dest->description));
-        }
+        ui.selectionComboBox->addItem(QString::fromStdString(dest.name));
     }
 
-    if ((destinations == nullptr) || !hasDestinations)
+    if (!destinations.empty())
+        ui.selectionDescription->setText(QString::fromStdString(destinations.front().description));
+
+    if (destinations.empty())
     {
         ui.selectionDescription->setText(_("No guide destinations were found."));
         ui.gotoButton->setEnabled(false);
@@ -73,8 +63,8 @@ void
 TourGuideDialog::slotSelectionChanged()
 {
     int index = ui.selectionComboBox->currentIndex();
-    auto dest = (*destinations)[index];
-    ui.selectionDescription->setText(QString::fromStdString(dest->description));
+    const auto& dest = destinations[index];
+    ui.selectionDescription->setText(QString::fromStdString(dest.description));
 }
 
 void
@@ -83,11 +73,11 @@ TourGuideDialog::slotGotoSelection()
     Simulation *simulation = appCore->getSimulation();
 
     int index = ui.selectionComboBox->currentIndex();
-    auto dest = (*destinations)[index];
+    const auto& dest = destinations[index];
 
-    Selection sel = simulation->findObjectFromPath(dest->target);
+    Selection sel = simulation->findObjectFromPath(dest.target);
 
-    double distance = dest->distance;
+    double distance = dest.distance;
     if (distance <= sel.radius())
         distance = sel.radius() * 5.0;
 

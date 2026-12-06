@@ -370,9 +370,12 @@ FavoritesList* CelestiaCore::getFavorites()
 }
 
 
-const DestinationList* CelestiaCore::getDestinations()
+std::span<const Destination>
+CelestiaCore::getDestinations() const
 {
-    return destinations;
+    if (!destinations)
+        return {};
+    return *destinations;
 }
 
 

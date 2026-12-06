@@ -11,6 +11,8 @@
 
 #pragma once
 
+#include <span>
+
 #include <QDialog>
 #include <QObject>
 #include <celestia/destination.h>
@@ -39,7 +41,7 @@ private slots:
 private:
     Ui_tourGuideDialog ui;
     CelestiaCore *appCore;
-    const DestinationList *destinations{ nullptr };
+    std::span<const Destination> destinations;
 };
 
 } // end namespace celestia::qt
