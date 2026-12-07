@@ -26,9 +26,8 @@ int phase_new(lua_State* l, const TimelinePhase* phase)
 {
     CelxLua celx(l);
 
-    // Use placement new to put the new phase reference in the userdata block.
-    void* block = lua_newuserdata(l, sizeof(const TimelinePhase*));
-    new (block) const TimelinePhase*(phase);
+    if (!celx.newUserData(phase))
+        celx.doError("Memory allocation failure");
 
     celx.setClass(Celx_Phase);
 

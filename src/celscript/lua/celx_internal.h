@@ -157,9 +157,9 @@ public:
     template <typename T> T *newUserData(T a)
     {
         T *p = newUserData<T>();
-        if (p != nullptr)
-            new (p) T(a);
-        return p;
+        if (!p)
+            return nullptr;
+        return std::construct_at(p, a);
     }
     template <typename T> T *newUserDataArray(int n)
     {

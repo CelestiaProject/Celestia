@@ -9,6 +9,8 @@
 // as published by the Free Software Foundation; either version 2
 // of the License, or (at your option) any later version.
 
+#include <type_traits>
+
 #include "celx.h"
 #include "celx_internal.h"
 #include "celx_vector.h"
@@ -22,11 +24,15 @@ namespace util = celestia::util;
 
 int vector_new(lua_State* l, const Vector3d& v)
 {
+    static_assert(std::is_trivially_destructible_v<Vector3d>, "Destructor required: implement __gc");
+
     CelxLua celx(l);
 
     constexpr std::size_t size = util::aligned_sizeof<Vector3d>();
     auto v3 = util::aligned_addr<Vector3d>(lua_newuserdata(l, size));
-    *v3 = v;
+    if (!v3)
+        celx.doError("Memory allocation failure");
+    std::construct_at(v3, v);
     celx.setClass(Celx_Vec3);
 
     return 1;

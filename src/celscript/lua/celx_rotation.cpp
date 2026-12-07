@@ -9,6 +9,8 @@
 // as published by the Free Software Foundation; either version 2
 // of the License, or (at your option) any later version.
 
+#include <type_traits>
+
 #include "celx.h"
 #include "celx_internal.h"
 #include "celx_vector.h"
@@ -21,10 +23,14 @@ namespace util = celestia::util;
 
 int rotation_new(lua_State* l, const Quaterniond& qd)
 {
+    static_assert(std::is_trivially_destructible_v<Quaterniond>, "Destructor required: implement __gc");
+
     CelxLua celx(l);
     constexpr std::size_t size = util::aligned_sizeof<Quaterniond>();
     auto q = util::aligned_addr<Quaterniond>(lua_newuserdata(l, size));
-    *q = qd;
+    if (!q)
+        celx.doError("Memory allocation failure");
+    std::construct_at(q, qd);
     celx.setClass(Celx_Rotation);
 
     return 1;
