@@ -250,7 +250,7 @@ public:
 
     bool viewUpdateRequired() const;
 
-    const DestinationList* getDestinations();
+    std::span<const Destination> getDestinations() const;
 
     int getTimeZoneBias() const;
     void setTimeZoneBias(int);
@@ -447,7 +447,7 @@ private:
     std::unique_ptr<CelestiaConfig> config;
 
     std::unique_ptr<FavoritesList> favorites;
-    DestinationList* destinations{ nullptr };
+    std::unique_ptr<const DestinationList> destinations;
 
     std::unique_ptr<Simulation> sim;
     Renderer* renderer{ nullptr };

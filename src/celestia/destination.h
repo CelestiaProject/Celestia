@@ -10,21 +10,20 @@
 #pragma once
 
 #include <iosfwd>
+#include <memory>
 #include <string>
 #include <vector>
 
-class Destination
-{
- public:
-    Destination() = default;
+#include <celutil/classops.h>
 
- public:
+struct Destination : private celestia::util::NoCopy
+{
     std::string name;
     std::string target;
-    double distance{ 0.0 };
     std::string description;
+    double distance{ 0.0 };
 };
 
-using DestinationList = std::vector<Destination*>;
+using DestinationList = std::vector<Destination>;
 
-DestinationList* ReadDestinationList(std::istream&);
+std::unique_ptr<DestinationList> ReadDestinationList(std::istream&);
