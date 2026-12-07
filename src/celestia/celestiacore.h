@@ -10,7 +10,7 @@
 #pragma once
 
 #include <array>
-#include <cassert>
+#include <bitset>
 #include <fstream>
 #include <locale>
 #include <string>
@@ -503,9 +503,9 @@ private:
 
     Eigen::Vector3f joystickRotation{ Eigen::Vector3f::Zero() };
     Eigen::Vector3f joystickRightRotation{ Eigen::Vector3f::Zero() };
-    bool joyButtonsPressed[JoyButtonCount];
-    bool keysPressed[KeyCount];
-    bool shiftKeysPressed[KeyCount];
+    std::bitset<JoyButtonCount> joyButtonsPressed;
+    std::bitset<KeyCount> keysPressed;
+    std::bitset<KeyCount> shiftKeysPressed;
     double KeyAccel{ 1.0 };
 
     MovieCapture* movieCapture{ nullptr };
