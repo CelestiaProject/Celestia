@@ -318,18 +318,6 @@ void CreateFontMetaTable(lua_State* l)
 }
 
 // ==================== Image =============================================
-#if 0
-static int image_new(lua_State* l, Image* i)
-{
-    Image** ud = static_cast<Image**>(lua_newuserdata(l, sizeof(Image*)));
-    *ud = i;
-
-    Celx_SetClass(l, Celx_Image);
-
-    return 1;
-}
-#endif
-
 int celxClassId(Image*)
 {
     return Celx_Image;

@@ -35,9 +35,8 @@ ObserverFrame::CoordinateSystem parseCoordSys(std::string_view);
 int observer_new(lua_State* l, Observer* o)
 {
     CelxLua celx(l);
-
-    Observer** ud = static_cast<Observer**>(lua_newuserdata(l, sizeof(Observer*)));
-    *ud = o;
+    if (!celx.newUserData(o))
+        celx.doError("Memory allocation failure");
 
     celx.setClass(Celx_Observer);
 

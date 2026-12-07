@@ -27,10 +27,8 @@ using namespace Eigen;
 int frame_new(lua_State* l, const ObserverFrame& f)
 {
     CelxLua celx(l);
-
-    // Use placement new to put the new frame in the userdata block.
-    void* block = lua_newuserdata(l, sizeof(ObserverFrame));
-    new (block) ObserverFrame(f);
+    if (!celx.newUserData(f))
+        celx.doError("Memory allocation failure");
 
     celx.setClass(Celx_Frame);
 

@@ -14,6 +14,7 @@
 #include <iostream>
 #include <iterator>
 #include <string_view>
+#include <type_traits>
 
 #include <fmt/format.h>
 
@@ -128,10 +129,11 @@ static celestia::engine::MarkerSymbol parseMarkerSymbol(const string& name)
 // star, planet, or deep-sky object
 int object_new(lua_State* l, const Selection& sel)
 {
-    CelxLua celx(l);
+    static_assert(std::is_trivially_destructible_v<Selection>, "Destructor required: implement __gc");
 
-    Selection* ud = static_cast<Selection*>(lua_newuserdata(l, sizeof(Selection)));
-    *ud = sel;
+    CelxLua celx(l);
+    if (!celx.newUserData(sel))
+        celx.doError("Memory allocation failure");
 
     celx.setClass(Celx_Object);
 
