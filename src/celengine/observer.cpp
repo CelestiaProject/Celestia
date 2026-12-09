@@ -393,7 +393,7 @@ Observer::Observer(const std::shared_ptr<celestia::engine::ObserverSettings>& se
 /*! Copy constructor. */
 Observer::Observer(const Observer& o) :
     simTime(o.simTime),
-    simTimeRemainder(o.simTimeRemainder),
+    simTimeCompensation(o.simTimeCompensation),
     position(o.position),
     originalOrientation(o.originalOrientation),
     transformedOrientation(o.transformedOrientation),
@@ -426,7 +426,7 @@ Observer::Observer(const Observer& o) :
 Observer& Observer::operator=(const Observer& o)
 {
     simTime = o.simTime;
-    simTimeRemainder = o.simTimeRemainder;
+    simTimeCompensation = o.simTimeCompensation;
     position = o.position;
     originalOrientation = o.originalOrientation;
     devicePoseQuaternion = o.devicePoseQuaternion;
@@ -483,7 +483,7 @@ void
 Observer::setTime(double jd)
 {
     simTime = jd;
-    simTimeRemainder = 0.0;
+    simTimeCompensation = 0.0;
     updateUniversal();
 }
 
@@ -650,17 +650,19 @@ Observer::update(double dt, double timeScale)
     realTime += dt;
     // Far from J2000 the time step of a frame can be smaller than the spacing
     // of doubles near simTime, so adding it directly rounds it away (time
-    // stops) or up (time runs too fast). Carry the rounding error over to
-    // the next update instead (compensated summation).
-    double step = (dt / 86400.0) * timeScale + simTimeRemainder;
-    double newSimTime = simTime + step;
-    simTimeRemainder = step - (newSimTime - simTime);
-    simTime = newSimTime;
+    // stops) or up (time runs too fast). Add the steps with Kahan summation
+    // (https://en.wikipedia.org/wiki/Kahan_summation_algorithm) instead:
+    // simTimeCompensation keeps the low-order bits lost in the previous
+    // addition and they are subtracted from the next step.
+    double y = (dt / 86400.0) * timeScale - simTimeCompensation;
+    double t = simTime + y;
+    simTimeCompensation = (t - simTime) - y;
+    simTime = t;
 
     if (simTime < minimumSimTime || simTime > maximumSimTime)
     {
         simTime = std::clamp(simTime, minimumSimTime, maximumSimTime);
-        simTimeRemainder = 0.0;
+        simTimeCompensation = 0.0;
     }
 
     bool wasTravelling = observerMode == ObserverMode::Travelling;
