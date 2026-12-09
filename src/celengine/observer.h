@@ -315,6 +315,9 @@ private:
     void convertFrameCoordinates(const ObserverFrame::SharedConstPtr &newFrame);
 
     double              simTime{ 0.0 };
+    // Running compensation for the low-order bits of the time steps lost
+    // when they are added to simTime (Kahan summation, see update())
+    double              simTimeCompensation{ 0.0 };
 
     // Position, orientation, and velocity in the observer's reference frame
     UniversalCoord      position{ 0.0, 0.0, 0.0 };
