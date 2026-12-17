@@ -48,8 +48,7 @@ class ColorTemperatureTable
 
     Color lookupTintColor(float temp, float fadeFactor) const
     {
-        Eigen::Vector3f color = celestia::math::mix(Eigen::Vector3f::Ones(),
-                                                    lookupColor(temp).toVector3()) * fadeFactor;
+        Eigen::Vector3f color = lookupColor(temp).toVector3() * fadeFactor;
         return Color(color);
     }
 
