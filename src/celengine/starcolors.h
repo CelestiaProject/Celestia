@@ -48,12 +48,7 @@ class ColorTemperatureTable
 
     Color lookupTintColor(float temp, bool tintStarColor, float fadeFactor) const
     {
-        if (tintStarColor)
-            Eigen::Vector3f color = lookupColor(temp).toVector3() * fadeFactor;
-        else
-            Eigen::Vector3f color = Color::White * fadeFactor;
-        
-        return Color(color);
+        return (tintStarColor ? lookupColor(temp) : Color::White) * fadeFactor;
     }
 
     ColorTableType type() const
