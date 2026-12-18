@@ -124,8 +124,7 @@ private slots:
 
     void on_ambientLightSlider_valueChanged(int value);
     void on_ambientLightSpinBox_valueChanged(int value);
-    void on_tintSaturationSlider_valueChanged(int value);
-    void on_tintSaturationSpinBox_valueChanged(int value);
+    void on_tintStarColorCheck_stateChanged(int state) const;
 
     void on_pointStarsButton_clicked() const;
     void on_scaledDiscsButton_clicked() const;
