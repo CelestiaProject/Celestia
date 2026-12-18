@@ -51,7 +51,7 @@ class ColorTemperatureTable
         if (tintStarColor)
             Eigen::Vector3f color = lookupColor(temp).toVector3() * fadeFactor;
         else
-            Eigen::Vector3f color = Color::White;
+            Eigen::Vector3f color = Color::White * fadeFactor;
         
         return Color(color);
     }
