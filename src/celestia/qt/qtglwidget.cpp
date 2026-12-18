@@ -53,7 +53,7 @@ constexpr auto DEFAULT_RENDER_FLAGS = static_cast<qulonglong>(RenderFlags::Defau
 constexpr auto DEFAULT_ORBIT_MASK = static_cast<uint>(BodyClassification::Planet | BodyClassification::Moon | BodyClassification::Stellar);
 constexpr auto DEFAULT_LABEL_MODE = static_cast<uint>(RenderLabels::LocationLabels | RenderLabels::I18nConstellationLabels);
 constexpr float DEFAULT_AMBIENT_LIGHT_LEVEL = 0.0f; // None
-constexpr float DEFAULT_TINT_SATURATION = 0.5f;
+constexpr bool DEFAULT_TINT_STARCOLOR = true;
 constexpr int DEFAULT_STARS_COLOR = static_cast<int>(ColorTableType::SunWhite);
 constexpr float DEFAULT_VISUAL_MAGNITUDE = 8.0f;
 constexpr auto DEFAULT_STAR_STYLE = static_cast<int>(StarStyle::FuzzyPointStars);
@@ -177,7 +177,7 @@ CelestiaGlWidget::initializeGL()
     appRenderer->setOrbitMask(static_cast<BodyClassification>(settings.value("OrbitMask", DEFAULT_ORBIT_MASK).toUInt()));
     appRenderer->setLabelMode(static_cast<RenderLabels>(settings.value("LabelMode", DEFAULT_LABEL_MODE).toUInt()));
     appRenderer->setAmbientLightLevel(static_cast<float>(settings.value("AmbientLightLevel", DEFAULT_AMBIENT_LIGHT_LEVEL).toDouble()));
-    appRenderer->setTintSaturation(static_cast<float>(settings.value("TintSaturation", DEFAULT_TINT_SATURATION).toDouble()));
+    appRenderer->setTintStarColor(settings.value("TintStarColor", DEFAULT_TINT_STARCOLOR).toBool());
     auto starStyle = settings.value("StarStyle", DEFAULT_STAR_STYLE).toInt();
     if (starStyle < 0 || starStyle >= static_cast<int>(StarStyle::StarStyleCount))
         starStyle = DEFAULT_STAR_STYLE;

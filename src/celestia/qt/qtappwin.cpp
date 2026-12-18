@@ -593,7 +593,7 @@ CelestiaAppWindow::writeSettings()
     settings.setValue("OrbitMask", static_cast<int>(renderer->getOrbitMask()));
     settings.setValue("LabelMode", static_cast<quint32>(renderer->getLabelMode()));
     settings.setValue("AmbientLightLevel", renderer->getAmbientLightLevel());
-    settings.setValue("TintSaturation", renderer->getTintSaturation());
+    settings.setValue("TintStarColor", renderer->getTintStarColor());
     settings.setValue("StarStyle", static_cast<int>(renderer->getStarStyle()));
     settings.setValue("StarPointRadius", renderer->getStarPointRadius());
     settings.setValue("StarOptimization", renderer->getStarOptimization());
