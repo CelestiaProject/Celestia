@@ -187,8 +187,8 @@ class Renderer
     void setProjectionMode(std::shared_ptr<celestia::engine::ProjectionMode>);
     float getAmbientLightLevel() const;
     void setAmbientLightLevel(float);
-    float isStarColorTint() const;
-    void setStarColorTint(bool);
+    bool getTintStarColor() const;
+    void setTintStarColor(bool);
     float getMinimumOrbitSize() const;
     void setMinimumOrbitSize(float);
     float getMinimumFeatureSize() const;
@@ -727,7 +727,7 @@ class Renderer
     BodyClassification bodyVisibilityMask{ ~BodyClassification::EmptyMask };
     BodyClassification orbitMask{ BodyClassification::Planet | BodyClassification::Moon | BodyClassification::Stellar };
     float ambientLightLevel{ 0.0f };
-    float showStarColorTint{ true };
+    bool tintStarColor{ true };
     float brightnessBias{ 0.0f };
 
     float brightnessScale{ 1.0f };

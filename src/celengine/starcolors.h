@@ -46,9 +46,13 @@ class ColorTemperatureTable
         return colors[static_cast<std::size_t>(colorTableIndex)];
     }
 
-    Color lookupTintColor(float temp, float fadeFactor) const
+    Color lookupTintColor(float temp, bool tintStarColor, float fadeFactor) const
     {
-        Eigen::Vector3f color = lookupColor(temp).toVector3() * fadeFactor;
+        if (tintStarColor)
+            Eigen::Vector3f color = lookupColor(temp).toVector3() * fadeFactor;
+        else
+            Eigen::Vector3f color = Color::White;
+        
         return Color(color);
     }
 

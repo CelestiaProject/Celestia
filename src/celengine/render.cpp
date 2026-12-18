@@ -699,15 +699,16 @@ void Renderer::setAmbientLightLevel(float level)
 }
 
 
-bool Renderer::isStarColorTint() const
+bool Renderer::getTintStarColor() const
 {
-    return showStarColorTint;
+    return tintStarColor;
 }
 
 
-void Renderer::setStarColorTint(bool value)
+void Renderer::setTintStarColor(bool value)
 {
-    showStarColorTint = value;
+    tintStarColor = value;
+    markSettingsChanged();
 }
 
 
@@ -1257,7 +1258,7 @@ setupLightSources(const vector<const Star*>& nearStars,
                   const UniversalCoord& observerPos,
                   double t,
                   vector<LightSource>& lightSources,
-                  bool showStarColorTint,
+                  bool tintStarColor,
                   const ColorTemperatureTable* starColors)
 {
     // Fade out the illumination from cool objects. Objects at the Draper
@@ -1282,25 +1283,22 @@ setupLightSources(const vector<const Star*>& nearStars,
             if (temp <= DARK_POINT)
                 continue;
 
-            if (showStarColorTint)
-                // If star color mode is Enhanced, uses legacy tint colors
-                if (starColors->type() == ColorTableType::Enhanced)
-                    ls.color = legacyTintColor(temp).linearize(gl::sRGBRendering);
-                else
-                {
-                    float fadeFactor = temp < FADE_POINT
-                        ? (temp - DARK_POINT) / (FADE_POINT - DARK_POINT)
-                        : 1.0f;
-
-                    // Artificially decrease the luminosity below the fade point
-                    // so that other light sources in the system may provide more
-                    // illumination.
-                    ls.luminosity *= fadeFactor;
-
-                    ls.color = starColors->lookupTintColor(temp, fadeFactor);
-                }
+            // If star color mode is Enhanced, uses legacy tint colors
+            if (starColors->type() == ColorTableType::Enhanced)
+                ls.color = legacyTintColor(temp).linearize(gl::sRGBRendering);
             else
-                ls.color = Eigen::Vector3f::Ones()
+            {
+                float fadeFactor = temp < FADE_POINT
+                    ? (temp - DARK_POINT) / (FADE_POINT - DARK_POINT)
+                    : 1.0f;
+
+                // Artificially decrease the luminosity below the fade point
+                // so that other light sources in the system may provide more
+                // illumination.
+                ls.luminosity *= fadeFactor;
+
+                ls.color = starColors->lookupTintColor(temp, tintStarColor, fadeFactor);
+            }
 
             lightSources.push_back(ls);
         }
@@ -6015,7 +6013,7 @@ Renderer::buildNearSystemsLists(const Universe &universe,
                           observerPos,
                           now,
                           lightSourceList,
-                          showStarColorTint,
+                          tintStarColor,
                           &starColors);
 
     // Traverse the frame trees of each nearby solar system and
