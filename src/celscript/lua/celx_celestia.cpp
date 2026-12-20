@@ -29,7 +29,8 @@
 #include <celestia/celestiastate.h>
 #include <celestia/view.h>
 #include <celscript/common/scriptmaps.h>
-#include <celttf/truetypefont.h>
+#include <celttf/fontcache.h>
+#include <celttf/texturefont.h>
 #include <celutil/color.h>
 #include <celutil/gettext.h>
 #include <celutil/logger.h>
@@ -52,6 +53,7 @@ using namespace Eigen;
 using namespace celestia;
 using namespace celestia::scripts;
 using celestia::util::GetLogger;
+namespace ttf = celestia::ttf;
 
 extern const char* KbdCallback;
 extern const char* CleanupCallback;
@@ -3163,12 +3165,13 @@ static int celestia_loadfont(lua_State* l)
     celx.checkArgs(2, 2, "Need one argument for celestia:loadfont()");
     std::string_view s = celx.safeGetString(2, AllErrors, "Argument to celestia:loadfont() must be a string");
     CelestiaCore* appCore = getAppCore(l, AllErrors);
-    auto font = LoadTextureFont(appCore->getRenderer(), s);
-    if (font == nullptr) return 0;
+    auto font = appCore->getRenderer()->getFontCache()->loadFont(s);
+    if (!font)
+        return 0;
     return celx.pushClass(font);
 }
 
-std::shared_ptr<TextureFont> getFont(CelestiaCore* appCore)
+std::shared_ptr<ttf::TextureFont> getFont(const CelestiaCore* appCore)
 {
     return appCore->hud->font();
 }
@@ -3179,14 +3182,14 @@ static int celestia_getfont(lua_State* l)
 
     celx.checkArgs(1, 1, "No arguments expected to function celestia:getfont");
 
-    CelestiaCore* appCore = getAppCore(l, AllErrors);
+    const CelestiaCore* appCore = getAppCore(l, AllErrors);
     auto font = getFont(appCore);
     if (font == nullptr)
         return 0;
     return celx.pushClass(font);
 }
 
-std::shared_ptr<TextureFont> getTitleFont(CelestiaCore* appCore)
+std::shared_ptr<ttf::TextureFont> getTitleFont(const CelestiaCore* appCore)
 {
     return appCore->hud->titleFont();
 }
@@ -3197,7 +3200,7 @@ static int celestia_gettitlefont(lua_State* l)
 
     celx.checkArgs(1, 1, "No arguments expected to function celestia:gettitlefont");
 
-    CelestiaCore* appCore = getAppCore(l, AllErrors);
+    const CelestiaCore* appCore = getAppCore(l, AllErrors);
     auto font = getTitleFont(appCore);
     if (font == nullptr)
         return 0;

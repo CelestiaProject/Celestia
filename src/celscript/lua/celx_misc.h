@@ -11,24 +11,30 @@
 
 #include "celx_internal.h"
 
-class TextureFont;
 class Texture;
+
+namespace celestia::ttf
+{
+class TextureFont;
+}
 
 int celscript_from_string(lua_State* l, const char* script_text);
 void CreateCelscriptMetaTable(lua_State* l);
 
-inline int celxClassId(const std::shared_ptr<TextureFont>&)
+template<>
+struct CelxClassId<std::shared_ptr<celestia::ttf::TextureFont>>
 {
-    return Celx_Font;
-}
+    static constexpr int value = Celx_Font;
+};
 
 void CreateFontMetaTable(lua_State*);
 
 void CreateImageMetaTable(lua_State*);
 
-inline int celxClassId(Texture *)
+template<>
+struct CelxClassId<Texture*>
 {
-    return Celx_Texture;
-}
+    static constexpr int value = Celx_Texture;
+};
 
 void CreateTextureMetaTable(lua_State*);

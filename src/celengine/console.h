@@ -21,7 +21,11 @@
 
 class Color;
 class Console;
+
+namespace celestia::ttf
+{
 class TextureFont;
+}
 
 // Custom streambuf class to support C++ operator style output.  The
 // output is completely unbuffered.
@@ -61,7 +65,7 @@ class Console : public std::ostream
     void render(int rowHeight);
 
     void setScale(int, int);
-    void setFont(const std::shared_ptr<TextureFont>&);
+    void setFont(const std::shared_ptr<celestia::ttf::TextureFont>&);
     void setColor(float r, float g, float b, float a) const;
     void setColor(const Color& c) const;
 
@@ -94,7 +98,7 @@ class Console : public std::ostream
 
     int xscale{ 1 };
     int yscale{ 1 };
-    std::shared_ptr<TextureFont> font{ nullptr };
+    std::shared_ptr<celestia::ttf::TextureFont> font{ nullptr };
     Renderer& renderer;
 
     ConsoleStreamBuf sbuf;

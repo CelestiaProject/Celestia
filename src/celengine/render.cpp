@@ -76,7 +76,8 @@
 #include <celutil/logger.h>
 #include <celutil/utf8.h>
 #include <celutil/timer.h>
-#include <celttf/truetypefont.h>
+#include <celttf/fontcache.h>
+#include <celttf/texturefont.h>
 #include "glsupport.h"
 #include <algorithm>
 #include <cstring>
@@ -103,6 +104,7 @@ using namespace celestia::engine;
 using namespace celestia::render;
 using celestia::util::GetLogger;
 
+namespace ttf = celestia::ttf;
 namespace util = celestia::util;
 
 static constexpr int REF_DISTANCE_TO_SCREEN  = 400; //[mm]
@@ -235,7 +237,8 @@ Renderer::Renderer() :
     m_openClusterRenderer(std::make_unique<OpenClusterRenderer>(*this)),
     m_referenceMarkRenderer(std::make_unique<ReferenceMarkRenderer>(*this)),
     m_ringRenderer(std::make_unique<RingRenderer>(*this)),
-    m_skyGridRenderer(std::make_unique<SkyGridRenderer>(*this))
+    m_skyGridRenderer(std::make_unique<SkyGridRenderer>(*this)),
+    m_fontCache(ttf::FontCache::create(this))
 {
 }
 
@@ -583,12 +586,12 @@ void Renderer::setResolution(TextureResolution resolution)
 }
 
 
-std::shared_ptr<TextureFont> Renderer::getFont(FontStyle fs) const
+std::shared_ptr<ttf::TextureFont> Renderer::getFont(FontStyle fs) const
 {
     return fonts[static_cast<std::size_t>(fs)];
 }
 
-void Renderer::setFont(FontStyle fs, const std::shared_ptr<TextureFont>& font)
+void Renderer::setFont(FontStyle fs, const std::shared_ptr<ttf::TextureFont>& font)
 {
     fonts[static_cast<std::size_t>(fs)] = font;
     markSettingsChanged();
@@ -751,7 +754,11 @@ void Renderer::setDistanceLimit(float distanceLimit_)
     markSettingsChanged();
 }
 
-void Renderer::getLabelAlignmentInfo(const Annotation &annotation, const TextureFont *font, TextLayout::HorizontalAlignment &halign, float &hOffset, float &vOffset) const
+void Renderer::getLabelAlignmentInfo(const Annotation &annotation,
+                                     const ttf::TextureFont *font,
+                                     TextLayout::HorizontalAlignment &halign,
+                                     float &hOffset,
+                                     float &vOffset) const
 {
     switch (annotation.halign)
     {

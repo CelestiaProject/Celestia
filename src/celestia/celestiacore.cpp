@@ -73,7 +73,8 @@
 #include <celmath/geomutil.h>
 #include <celscript/legacy/execution.h>
 #include <celscript/legacy/cmdparser.h>
-#include <celttf/truetypefont.h>
+#include <celttf/fontcache.h>
+#include <celttf/texturefont.h>
 #include <celutil/color.h>
 #include <celutil/filetype.h>
 #include <celutil/fsutils.h>
@@ -99,6 +100,7 @@ using namespace celestia::astro::literals;
 using namespace celestia::engine;
 using namespace celestia::scripts;
 using namespace celestia::util;
+namespace ttf = celestia::ttf;
 
 constexpr int DragThreshold = 3;
 
@@ -2761,27 +2763,32 @@ bool CelestiaCore::initSimulation(const std::filesystem::path& configFileName,
     return true;
 }
 
-static std::shared_ptr<TextureFont>
+static std::shared_ptr<ttf::TextureFont>
 LoadFontHelper(const Renderer* renderer,
                const std::filesystem::path& configPath,
                const char* defaultKey,
                const std::filesystem::path& defaultPath)
 {
+    auto fontCache = renderer->getFontCache();
+    std::shared_ptr<ttf::TextureFont> font;
     if (!configPath.empty())
+        font = fontCache->loadFont(configPath.is_absolute() ? configPath : "fonts" / configPath);
+
+    if (!font)
     {
-        if (auto font = LoadTextureFont(
-                renderer,
-                configPath.is_absolute() ? configPath : std::filesystem::path("fonts") / configPath);
-            font != nullptr)
+        const char* translated = _(defaultKey);
+        if (std::strcmp(translated, defaultKey) == 0)
         {
-            return font;
+            font = fontCache->loadFont(defaultPath.is_absolute() ? defaultPath : "fonts" / defaultPath);
+        }
+        else
+        {
+            auto translatedPath = util::U8Path(translated);
+            font = fontCache->loadFont(translatedPath.is_absolute() ? translatedPath : "fonts" / translatedPath);
         }
     }
 
-    // Reading default font as fallback
-    const char* translated = _(defaultKey);
-    std::filesystem::path fontPath = translated == defaultKey ? defaultPath : translated;
-    return LoadTextureFont(renderer, fontPath.is_absolute() ? fontPath : std::filesystem::path("fonts") / fontPath);
+    return font;
 }
 
 unsigned int CelestiaCore::getSceneMSAASamples() const
@@ -2980,9 +2987,9 @@ CelestiaCore::ContextMenuHandler* CelestiaCore::getContextMenuHandler() const
     return contextMenuHandler;
 }
 
-bool CelestiaCore::setHudFont(const std::filesystem::path& fontPath, int collectionIndex, int fontSize)
+bool CelestiaCore::setHudFont(const std::filesystem::path& fontPath, unsigned int collectionIndex, float fontSize)
 {
-    if (auto f = LoadTextureFont(renderer, fontPath, collectionIndex, fontSize); f != nullptr)
+    if (auto f = renderer->getFontCache()->loadFont(fontPath, collectionIndex, fontSize); f)
     {
         hud->font(f);
         return true;
@@ -2990,9 +2997,9 @@ bool CelestiaCore::setHudFont(const std::filesystem::path& fontPath, int collect
     return false;
 }
 
-bool CelestiaCore::setHudTitleFont(const std::filesystem::path& fontPath, int collectionIndex, int fontSize)
+bool CelestiaCore::setHudTitleFont(const std::filesystem::path& fontPath, unsigned int collectionIndex, float fontSize)
 {
-    if (auto f = LoadTextureFont(renderer, fontPath, collectionIndex, fontSize); f != nullptr)
+    if (auto f = renderer->getFontCache()->loadFont(fontPath, collectionIndex, fontSize); f)
     {
         hud->titleFont(f);
         return true;
@@ -3000,9 +3007,9 @@ bool CelestiaCore::setHudTitleFont(const std::filesystem::path& fontPath, int co
     return false;
 }
 
-bool CelestiaCore::setRendererFont(const std::filesystem::path& fontPath, int collectionIndex, int fontSize, Renderer::FontStyle fontStyle)
+bool CelestiaCore::setRendererFont(const std::filesystem::path& fontPath, unsigned int collectionIndex, float fontSize, Renderer::FontStyle fontStyle)
 {
-    if (auto f = LoadTextureFont(renderer, fontPath, collectionIndex, fontSize); f != nullptr)
+    if (auto f = renderer->getFontCache()->loadFont(fontPath, collectionIndex, fontSize); f)
     {
         renderer->setFont(fontStyle, f);
         return true;

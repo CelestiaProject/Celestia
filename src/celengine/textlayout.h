@@ -16,7 +16,7 @@
 
 #include <Eigen/Core>
 
-#include <celttf/truetypefont.h>
+#include <celttf/texturefont.h>
 
 namespace celestia::engine
 {
@@ -49,7 +49,7 @@ class TextLayout
     enum class Unit
     {
         PX, // pixel unit
-        DP, // density independeny pixel, scaled according to screenDpi
+        DP, // density independent pixel, scaled according to screenDpi
     };
 
     explicit TextLayout(int screenDpi = 96, HorizontalAlignment halign = HorizontalAlignment::Left);
@@ -59,7 +59,7 @@ class TextLayout
     TextLayout& operator=(const TextLayout&) = delete;
     TextLayout& operator=(TextLayout&&) = delete;
 
-    void setFont(const std::shared_ptr<TextureFont>&);
+    void setFont(const std::shared_ptr<ttf::TextureFont>&);
     void setHorizontalAlignment(HorizontalAlignment);
     void setScreenDpi(int);
 
@@ -74,7 +74,7 @@ class TextLayout
 
     /// Move the cursor relative to the absolute position
     /// @param newPositionX the horizontal coordinate of the destination
-    /// @param newPositionY the vertical cooridinate of the destination
+    /// @param newPositionY the vertical coordinate of the destination
     /// @param updateAlignment whether or not to update alignment position to destination
     void moveAbsolute(float newPositionX, float newPositionY, bool updateAlignment = true);
 
@@ -110,11 +110,11 @@ class TextLayout
     /// @param text string to calculate width with
     /// @param font font to calculate width with
     /// @return the max width of all the lines in the text in the desired font
-    static int getTextWidth(std::string_view text, const TextureFont *font);
+    static int getTextWidth(std::string_view text, const ttf::TextureFont *font);
 
  private:
     float screenDpi;
-    std::shared_ptr<TextureFont> font;
+    std::shared_ptr<ttf::TextureFont> font;
 
     HorizontalAlignment horizontalAlignment;
 

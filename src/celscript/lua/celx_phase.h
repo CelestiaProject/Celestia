@@ -11,15 +11,16 @@
 
 #pragma once
 
-#include <memory>
+#include "celx_internal.h"
 
 struct lua_State;
 class TimelinePhase;
 
-inline int celxClassId(const TimelinePhase*)
+template<>
+struct CelxClassId<const TimelinePhase*>
 {
-    return Celx_Phase;
-}
+    static constexpr int value = Celx_Phase;
+};
 
 extern void CreatePhaseMetaTable(lua_State* l);
 extern int phase_new(lua_State* l, const TimelinePhase* phase);
