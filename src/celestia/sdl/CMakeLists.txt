@@ -3,7 +3,11 @@ if(NOT ENABLE_SDL)
   return()
 endif()
 
-find_package(SDL2 CONFIG REQUIRED)
+if(USE_SDL3)
+  find_package(SDL3 CONFIG REQUIRED COMPONENTS SDL3)
+else()
+  find_package(SDL2 CONFIG REQUIRED)
+endif()
 
 set(IMGUI_DIR "${PROJECT_SOURCE_DIR}/thirdparty/imgui")
 
@@ -22,10 +26,18 @@ set(IMGUI_SOURCES
     "${IMGUI_DIR}/backends/imgui_impl_opengl3_loader.h"
     "${IMGUI_DIR}/backends/imgui_impl_opengl3.cpp"
     "${IMGUI_DIR}/backends/imgui_impl_opengl3.h"
-    "${IMGUI_DIR}/backends/imgui_impl_sdl2.cpp"
-    "${IMGUI_DIR}/backends/imgui_impl_sdl2.h"
     "${IMGUI_DIR}/misc/cpp/imgui_stdlib.cpp"
     "${IMGUI_DIR}/misc/cpp/imgui_stdlib.h")
+
+if(USE_SDL3)
+  list(APPEND IMGUI_SOURCES
+       "${IMGUI_DIR}/backends/imgui_impl_sdl3.cpp"
+       "${IMGUI_DIR}/backends/imgui_impl_sdl3.h")
+else()
+  list(APPEND IMGUI_SOURCES
+       "${IMGUI_DIR}/backends/imgui_impl_sdl2.cpp"
+       "${IMGUI_DIR}/backends/imgui_impl_sdl2.h")
+endif()
 
 add_library(imgui STATIC ${IMGUI_SOURCES})
 if(ENABLE_GLES)
@@ -75,8 +87,15 @@ set_target_properties(celestia-sdl PROPERTIES CXX_VISIBILITY_PRESET hidden)
 if(MINGW)
   target_compile_definitions(celestia-sdl PRIVATE SDL_MAIN_HANDLED)
 endif()
-target_link_libraries(celestia-sdl PRIVATE SDL2::SDL2main SDL2::SDL2)
-target_link_libraries(imgui PUBLIC SDL2::SDL2)
+
+if(USE_SDL3)
+  target_link_libraries(celestia-sdl PRIVATE SDL3::SDL3)
+  target_link_libraries(imgui PRIVATE SDL3::SDL3)
+  target_compile_definitions(celestia-sdl PRIVATE USE_SDL3)
+else()
+  target_link_libraries(celestia-sdl PRIVATE SDL2::SDL2main SDL2::SDL2)
+  target_link_libraries(imgui PUBLIC SDL2::SDL2)
+endif()
 
 if(WIN32)
   install(
@@ -84,7 +103,9 @@ if(WIN32)
     RUNTIME_DEPENDENCIES
       PRE_EXCLUDE_REGEXES "^api-ms" "^ext-ms-"
       POST_EXCLUDE_REGEXES ".*system32/.*\\.dll$"
-      DIRECTORIES $<TARGET_FILE_DIR:celestia> $<TARGET_FILE_DIR:SDL2::SDL2>
+      DIRECTORIES $<TARGET_FILE_DIR:celestia>
+                  $<$<NOT:$<BOOL:${USE_SDL3}>>:$<TARGET_FILE_DIR:SDL2::SDL2>>
+                  $<$<BOOL:${USE_SDL3}>:$<TARGET_FILE_DIR:SDL3::SDL3>>
     RUNTIME DESTINATION ${CMAKE_INSTALL_BINDIR}
     COMPONENT sdlgui
   )

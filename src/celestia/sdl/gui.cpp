@@ -17,7 +17,11 @@
 #include <celengine/glsupport.h>
 
 #include <imgui_impl_opengl3.h>
+#ifdef USE_SDL3
+#include <imgui_impl_sdl3.h>
+#else
 #include <imgui_impl_sdl2.h>
+#endif
 
 #include <celengine/simulation.h>
 #include <celestia/celestiacore.h>
@@ -53,7 +57,11 @@ Gui::~Gui()
         ImGui::SaveIniSettingsToDisk(m_iniFilename.c_str());
 
     ImGui_ImplOpenGL3_Shutdown();
+#ifdef USE_SDL3
+    ImGui_ImplSDL3_Shutdown();
+#else
     ImGui_ImplSDL2_Shutdown();
+#endif
     ImGui::DestroyContext(m_ctx);
 }
 
@@ -79,7 +87,11 @@ Gui::create(SDL_Window* window, SDL_GLContext context, CelestiaCore* appCore, co
 
     ImGui::StyleColorsDark();
 
+#ifdef USE_SDL3
+    if (!ImGui_ImplSDL3_InitForOpenGL(window, context))
+#else
     if (!ImGui_ImplSDL2_InitForOpenGL(window, context))
+#endif
     {
         ImGui::DestroyContext(ctx);
         return nullptr;
@@ -87,7 +99,11 @@ Gui::create(SDL_Window* window, SDL_GLContext context, CelestiaCore* appCore, co
 
     if (!ImGui_ImplOpenGL3_Init())
     {
+#ifdef USE_SDL3
+        ImGui_ImplSDL3_Shutdown();
+#else
         ImGui_ImplSDL2_Shutdown();
+#endif
         ImGui::DestroyContext(ctx);
         return nullptr;
     }
@@ -98,14 +114,22 @@ Gui::create(SDL_Window* window, SDL_GLContext context, CelestiaCore* appCore, co
 void
 Gui::processEvent(const SDL_Event& event) const
 {
+#ifdef USE_SDL3
+    ImGui_ImplSDL3_ProcessEvent(&event);
+#else
     ImGui_ImplSDL2_ProcessEvent(&event);
+#endif
 }
 
 void
 Gui::render([[maybe_unused]] Environment& environment)
 {
     ImGui_ImplOpenGL3_NewFrame();
+#ifdef USE_SDL3
+    ImGui_ImplSDL3_NewFrame();
+#else
     ImGui_ImplSDL2_NewFrame();
+#endif
     ImGui::NewFrame();
 
     menuBar();

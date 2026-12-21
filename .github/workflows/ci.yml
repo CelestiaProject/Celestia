@@ -174,27 +174,32 @@ jobs:
           gles: ON
           minaudio: ON
           qt6: OFF
+          sdl3: OFF
         - os: ubuntu-24.04
           avif: ON
           gles: ON
           minaudio: ON
           qt6: ON
+          sdl3: OFF
           analysis_artifacts: 1
         - os: ubuntu-26.04
           avif: ON
           gles: ON
           minaudio: ON
           qt6: ON
+          sdl3: ON
         - os: ubuntu-24.04-arm
           avif: ON
           gles: ON
           minaudio: ON
           qt6: ON
+          sdl3: OFF
         - os: ubuntu-26.04-arm
           avif: ON
           gles: ON
           minaudio: ON
           qt6: ON
+          sdl3: ON
 
     runs-on: ${{matrix.config.os}}
     steps:
@@ -212,7 +217,6 @@ jobs:
                                 libpng-dev \
                                 libglu1-mesa-dev \
                                 libfreetype6-dev \
-                                libsdl2-dev \
                                 libluajit-5.1-dev \
                                 libfmt-dev \
                                 libicu-dev \
@@ -221,6 +225,11 @@ jobs:
                                 ninja-build
         if [ "${{matrix.config.qt6}}" = "ON" ]; then
             sudo apt-get install -y qt6-base-dev qt6-base-dev-tools
+        fi
+        if [ "${{matrix.config.sdl3}}" = "ON" ]; then
+            sudo apt-get install -y libsdl3-dev
+        else
+            sudo apt-get install -y libsdl2-dev
         fi
         if [ "${{matrix.config.avif}}" = "ON" ]; then
             sudo apt-get install -y libavif-dev
@@ -244,7 +253,8 @@ jobs:
               -DENABLE_QT6=${{matrix.config.qt6}}            \
               -DENABLE_FFMPEG=ON                             \
               -DENABLE_LIBAVIF=${{matrix.config.avif}}       \
-              -DENABLE_MINIAUDIO=${{matrix.config.minaudio}}
+              -DENABLE_MINIAUDIO=${{matrix.config.minaudio}} \
+              -DUSE_SDL3=${{matrix.config.sdl3}}
 
     - name: Build
       working-directory: ${{github.workspace}}/build
