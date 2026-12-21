@@ -229,6 +229,9 @@ need to add the `Qt6_DIR` key to the `cmake.configureSettings` section to
 If you want to build the SDL front-end instead of the Qt6 front-end, you can
 replace the `ENABLE_QT6` key with `ENABLE_SDL`.
 
+If you want to build with SDL3 instead of SDL2, add the `USE_SDL3` key with
+a value of `true`.
+
 On versions of Windows older than Windows 10 1903, you will need to set
 `USE_WIN_ICU` to `false`. You will then need to install it via vcpkg.
 
@@ -380,7 +383,7 @@ List of supported parameters (passed as `-DPARAMETER=VALUE`):
 | ENABLE_MINIAUDIO     | bool | OFF     | Support audio playback using miniaudio
 | ENABLE_TOOLS         | bool | OFF     | Build tools for Celestia data files
 | ENABLE_GLES          | bool | OFF     | Use OpenGL ES 3.0 in rendering code
-| USE_QT6              | bool | OFF     | Use Qt6 in Qt frontend
+| USE_SDL3             | bool | OFF     | Use SDL3 in SDL frontend
 | USE_MESHOPTIMIZER    | bool | OFF     | Use meshoptimizer when loading models
 
 Notes:

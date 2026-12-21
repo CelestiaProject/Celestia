@@ -13,8 +13,6 @@
 #include <memory>
 #include <optional>
 
-#include <SDL_video.h>
-
 #include <celestia/celestiacore.h>
 
 namespace celestia::sdl

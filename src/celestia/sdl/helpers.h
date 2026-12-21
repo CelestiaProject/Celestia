@@ -15,8 +15,13 @@
 
 #include <fmt/format.h>
 #include <imgui.h>
+#ifdef USE_SDL3
+#include <SDL3/SDL_messagebox.h>
+#include <SDL3/SDL_stdinc.h>
+#else
 #include <SDL_messagebox.h>
 #include <SDL_stdinc.h>
+#endif
 
 #include <celutil/flag.h>
 #include <celutil/uniquedel.h>
@@ -29,11 +34,16 @@ inline void
 fatalErrorImpl(fmt::string_view format, fmt::format_args args)
 {
     auto message = fmt::vformat(format, args);
-    int ret = SDL_ShowSimpleMessageBox(SDL_MESSAGEBOX_ERROR,
-                                       "Fatal Error",
-                                       message.c_str(),
-                                       nullptr);
+
+    auto ret = SDL_ShowSimpleMessageBox(SDL_MESSAGEBOX_ERROR,
+                                        "Fatal Error",
+                                        message.c_str(),
+                                        nullptr);
+#if USE_SDL3
+    if (!ret)
+#else
     if (ret < 0)
+#endif
         fmt::print(stderr, "{}\n", message);
 }
 

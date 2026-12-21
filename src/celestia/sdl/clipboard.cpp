@@ -11,8 +11,13 @@
 
 #include <string>
 
+#ifdef USE_SDL3
+#include <SDL3/SDL_clipboard.h>
+#include <SDL3/SDL_stdinc.h>
+#else
 #include <SDL_clipboard.h>
 #include <SDL_stdinc.h>
+#endif
 
 #include <celestia/celestiacore.h>
 #include <celestia/celestiastate.h>
@@ -26,14 +31,22 @@ void
 doCopy(CelestiaCore& appCore)
 {
     auto url = CelestiaState::capture(appCore).createURL();
+#ifdef USE_SDL3
+    if (SDL_SetClipboardText(url.c_str()))
+#else
     if (SDL_SetClipboardText(url.c_str()) == 0)
+#endif
         appCore.flash(_("Copied URL"));
 }
 
 void
 doPaste(CelestiaCore& appCore)
 {
+#ifdef USE_SDL3
+    if (!SDL_HasClipboardText())
+#else
     if (SDL_HasClipboardText() != SDL_TRUE)
+#endif
         return;
 
     char* str = SDL_GetClipboardText();
