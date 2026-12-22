@@ -15,10 +15,17 @@
 
 #include <celengine/glsupport.h>
 
+#ifdef USE_SDL3
+#include <SDL3/SDL_clipboard.h>
+#include <SDL3/SDL_keyboard.h>
+#include <SDL3/SDL_keycode.h>
+#include <SDL3/SDL_messagebox.h>
+#else
 #include <SDL_clipboard.h>
 #include <SDL_keyboard.h>
 #include <SDL_keycode.h>
 #include <SDL_messagebox.h>
+#endif
 
 #ifdef __EMSCRIPTEN__
 #include <emscripten.h>
@@ -203,10 +210,18 @@ AppWindow::run(const Settings& settings)
 
     m_appCore->start();
     setTimezone(*m_appCore);
+#ifdef USE_SDL3
+    SDL_GetWindowSizeInPixels(m_window.get(), &m_width, &m_height);
+#else
     SDL_GL_GetDrawableSize(m_window.get(), &m_width, &m_height);
+#endif
     m_appCore->resize(m_width, m_height);
 
+#ifdef USE_SDL3
+    SDL_StartTextInput(m_window.get());
+#else
     SDL_StartTextInput();
+#endif
 
     m_gui = Gui::create(m_window.get(), m_context.get(), m_appCore.get(), *m_environment);
     if (m_gui == nullptr)
@@ -227,7 +242,11 @@ AppWindow::run(const Settings& settings)
     saveSettings.warpCursor = m_environment->warpCursorRequested();
     saveSettings.save(m_environment->getSettingsPath());
 
+#ifdef USE_SDL3
+    SDL_StopTextInput(m_window.get());
+#else
     SDL_StopTextInput();
+#endif
 
     return true;
 }
@@ -238,40 +257,57 @@ AppWindow::update()
     for (;;)
     {
         SDL_Event event;
+#if USE_SDL3
+        if (!SDL_PollEvent(&event))
+#else
         if (SDL_PollEvent(&event) == 0)
+#endif
             break;
 
         m_gui->processEvent(event);
         switch (event.type)
         {
-        case SDL_QUIT:
+#ifdef USE_SDL3
+#define COMPAT_EVENT_NAME(name2, name3) SDL_EVENT_ ## name3
+#else
+#define COMPAT_EVENT_NAME(name2, name3) SDL_ ## name2
+#endif
+
+        case COMPAT_EVENT_NAME(QUIT, QUIT):
             return false;
-        case SDL_TEXTINPUT:
+        case COMPAT_EVENT_NAME(TEXTINPUT, TEXT_INPUT):
             handleTextInputEvent(event.text);
             break;
-        case SDL_KEYDOWN:
+        case COMPAT_EVENT_NAME(KEYDOWN, KEY_DOWN):
             handleKeyDownEvent(event.key);
             break;
-        case SDL_KEYUP:
+        case COMPAT_EVENT_NAME(KEYUP, KEY_UP):
             handleKeyUpEvent(event.key);
             break;
-        case SDL_MOUSEBUTTONDOWN:
+        case COMPAT_EVENT_NAME(MOUSEBUTTONDOWN, MOUSE_BUTTON_DOWN):
             handleMouseButtonDownEvent(event.button);
             break;
-        case SDL_MOUSEBUTTONUP:
+        case COMPAT_EVENT_NAME(MOUSEBUTTONUP, MOUSE_BUTTON_UP):
             handleMouseButtonUpEvent(event.button);
             break;
-        case SDL_MOUSEWHEEL:
+        case COMPAT_EVENT_NAME(MOUSEWHEEL, MOUSE_WHEEL):
             handleMouseWheelEvent(event.wheel);
             break;
-        case SDL_MOUSEMOTION:
+        case COMPAT_EVENT_NAME(MOUSEMOTION, MOUSE_MOTION):
             handleMouseMotionEvent(event.motion);
             break;
+#undef COMPAT_EVENT_NAME
+#ifdef USE_SDL3
+        default:
+            if (event.type >= SDL_EVENT_WINDOW_FIRST && event.type <= SDL_EVENT_WINDOW_LAST)
+                handleWindowEvent(event.window);
+#else
         case SDL_WINDOWEVENT:
             handleWindowEvent(event.window);
             break;
         default:
             break;
+#endif
         }
     }
 
@@ -298,13 +334,19 @@ AppWindow::handleKeyDownEvent(const SDL_KeyboardEvent& event)
     if (m_gui->wantCaptureKeyboard())
         return;
 
-    switch (event.keysym.sym)
+#ifdef USE_SDL3
+    const auto sdlKey = event.key;
+#else
+    const auto sdlKey = event.keysym.sym;
+#endif
+
+    switch (sdlKey)
     {
     case SDLK_TAB:
     case SDLK_BACKSPACE:
     case SDLK_DELETE:
     case SDLK_ESCAPE:
-        m_appCore->charEntered(static_cast<char>(event.keysym.sym), 0);
+        m_appCore->charEntered(static_cast<char>(sdlKey), 0);
         [[fallthrough]];
     case SDLK_RETURN:
         return;
@@ -312,12 +354,16 @@ AppWindow::handleKeyDownEvent(const SDL_KeyboardEvent& event)
         break;
     }
 
-    int key = toCelestiaKey(event.keysym.sym);
+    int key = toCelestiaKey(sdlKey);
     if (key == -1)
         return;
 
     int mod = 0;
+#if USE_SDL3
+    if ((event.mod & SDL_KMOD_CTRL) != 0)
+#else
     if ((event.keysym.mod & KMOD_CTRL) != 0)
+#endif
     {
         mod |= CelestiaCore::ControlKey;
 
@@ -339,7 +385,11 @@ AppWindow::handleKeyDownEvent(const SDL_KeyboardEvent& event)
         }
     }
 
+#if USE_SDL3
+    if ((event.mod & SDL_KMOD_SHIFT) != 0)
+#else
     if ((event.keysym.mod & KMOD_SHIFT) != 0)
+#endif
         mod |= CelestiaCore::ShiftKey;
 
     m_appCore->keyDown(key, mod);
@@ -351,21 +401,35 @@ AppWindow::handleKeyUpEvent(const SDL_KeyboardEvent& event)
     if (m_gui->wantCaptureKeyboard())
         return;
 
-    if (event.keysym.sym == SDLK_RETURN)
+#ifdef USE_SDL3
+    const auto sdlKey = event.key;
+#else
+    const auto sdlKey = event.keysym.sym;
+#endif
+
+    if (sdlKey == SDLK_RETURN)
     {
+#ifdef USE_SDL3
+        if ((event.mod & SDL_KMOD_ALT) != 0)
+#else
         if ((event.keysym.mod & KMOD_ALT) != 0)
+#endif
             toggleFullscreen();
         else
             m_appCore->charEntered(SDLK_RETURN, 0);
         return;
     }
 
-    int key = toCelestiaKey(event.keysym.sym);
+    int key = toCelestiaKey(sdlKey);
     if (key == -1)
         return;
 
     int mod = 0;
+#ifdef USE_SDL3
+    if ((event.mod & SDL_KMOD_CTRL) != 0)
+#else
     if ((event.keysym.mod & KMOD_CTRL) != 0)
+#endif
     {
         mod |= CelestiaCore::ControlKey;
         if (key >= '0' && key <= '9')
@@ -375,7 +439,11 @@ AppWindow::handleKeyUpEvent(const SDL_KeyboardEvent& event)
         }
     }
 
+#ifdef USE_SDL3
+    if ((event.mod & SDL_KMOD_SHIFT) != 0)
+#else
     if ((event.keysym.mod & KMOD_SHIFT) != 0)
+#endif
         mod |= CelestiaCore::ShiftKey;
 
     m_appCore->keyUp(key, mod);
@@ -417,9 +485,17 @@ AppWindow::handleMouseButtonUpEvent(const SDL_MouseButtonEvent& event)
         m_dragButtons &= ~button;
         if (m_dragButtons == 0)
         {
+#if USE_SDL3
+            if (SDL_CursorVisible())
+#else
             if (SDL_ShowCursor(SDL_QUERY) == SDL_DISABLE)
+#endif
             {
+#if USE_SDL3
+                SDL_ShowCursor();
+#else
                 SDL_ShowCursor(SDL_ENABLE);
+#endif
                 if (m_environment->warpsCursor())
                     SDL_WarpMouseInWindow(m_window.get(), m_lastX, m_lastY);
             }
@@ -467,9 +543,18 @@ AppWindow::handleMouseMotionEvent(const SDL_MouseMotionEvent& event)
     const bool warp = m_environment->warpsCursor();
     Sint32 dx = event.x - m_lastX;
     Sint32 dy = event.y - m_lastY;
-    if ((AlwaysHideDragCursor || warp) && SDL_ShowCursor(SDL_QUERY) == SDL_ENABLE)
+    if ((AlwaysHideDragCursor || warp) &&
+#ifdef USE_SDL3
+        SDL_CursorVisible())
+#else
+        SDL_ShowCursor(SDL_QUERY) == SDL_ENABLE)
+#endif
     {
+#ifdef USE_SDL3
+        SDL_HideCursor();
+#else
         SDL_ShowCursor(SDL_DISABLE);
+#endif
         m_lastX = event.x;
         m_lastY = event.y;
     }
@@ -490,15 +575,32 @@ AppWindow::handleMouseMotionEvent(const SDL_MouseMotionEvent& event)
 void
 AppWindow::handleWindowEvent(const SDL_WindowEvent& event)
 {
+#ifdef USE_SDL3
+    if (event.type == SDL_EVENT_WINDOW_RESIZED)
+#else
     if (event.event == SDL_WINDOWEVENT_RESIZED)
+#endif
     {
+#ifdef USE_SDL3
+        SDL_GetWindowSizeInPixels(m_window.get(), &m_width, &m_height);
+#else
         SDL_GL_GetDrawableSize(m_window.get(), &m_width, &m_height);
+#endif
         m_appCore->resize(m_width, m_height);
         updateScreenDpi();
     }
-    else if (event.event == SDL_WINDOWEVENT_FOCUS_LOST && m_dragButtons != 0)
+#ifdef USE_SDL3
+    else if (event.type == SDL_EVENT_WINDOW_FOCUS_LOST &&
+#else
+    else if (event.event == SDL_WINDOWEVENT_FOCUS_LOST &&
+#endif
+             m_dragButtons != 0)
     {
+#ifdef USE_SDL3
+        SDL_ShowCursor();
+#else
         SDL_ShowCursor(SDL_ENABLE);
+#endif
         m_dragButtons = 0;
         m_environment->endDrag();
     }
@@ -509,19 +611,35 @@ AppWindow::toggleFullscreen()
 {
     if (m_isFullscreen)
     {
+#if USE_SDL3
+        if (SDL_SetWindowFullscreen(m_window.get(), false))
+#else
         if (SDL_SetWindowFullscreen(m_window.get(), 0) == 0)
+#endif
             m_isFullscreen = false;
         else
             return;
     }
+#if USE_SDL3
+    else if (SDL_SetWindowFullscreen(m_window.get(), true))
+#else
     else if (SDL_SetWindowFullscreen(m_window.get(), SDL_WINDOW_FULLSCREEN_DESKTOP) == 0)
+#endif
+    {
         m_isFullscreen = true;
+    }
     else
+    {
         return;
+    }
 
     int width;
     int height;
+#ifdef USE_SDL3
+    SDL_GetWindowSizeInPixels(m_window.get(), &width, &height);
+#else
     SDL_GL_GetDrawableSize(m_window.get(), &width, &height);
+#endif
     m_appCore->resize(width, height);
     updateScreenDpi();
 }

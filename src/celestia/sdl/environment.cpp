@@ -15,7 +15,11 @@
 #include <system_error>
 #include <utility>
 
+#ifdef USE_SDL3
+#include <SDL3/SDL.h>
+#else
 #include <SDL.h>
+#endif
 
 #include <celestia/celestiacore.h>
 #include <celutil/fsutils.h>
@@ -53,7 +57,11 @@ Environment::init()
     if (auto environment = g_environment.lock(); environment != nullptr)
         return environment;
 
+#ifdef USE_SDL3
+    if (!SDL_Init(SDL_INIT_VIDEO))
+#else
     if (SDL_Init(SDL_INIT_VIDEO) != 0)
+#endif
     {
         fatalError("Failed to initialize SDL: {}", SDL_GetError());
         return nullptr;
@@ -67,40 +75,66 @@ Environment::init()
 bool
 Environment::setGLAttributes(int aaSamples) const
 {
+#ifdef USE_SDL3
+    if (!SDL_GL_SetAttribute(SDL_GL_DOUBLEBUFFER, 1))
+#else
     if (SDL_GL_SetAttribute(SDL_GL_DOUBLEBUFFER, 1) != 0)
+#endif
     {
         fatalError("Failed to set double buffering: {}", SDL_GetError());
         return false;
     }
 
+#ifdef USE_SDL3
+    if (!SDL_GL_SetAttribute(SDL_GL_DEPTH_SIZE, 24))
+#else
     if (SDL_GL_SetAttribute(SDL_GL_DEPTH_SIZE, 24) != 0)
+#endif
     {
         fatalError("Failed to set depth size: {}", SDL_GetError());
         return false;
     }
 
 #ifdef GL_ES
+#ifdef USE_SDL3
+    if (!SDL_GL_SetAttribute(SDL_GL_CONTEXT_PROFILE_MASK, SDL_GL_CONTEXT_PROFILE_ES))
+#else
     if (SDL_GL_SetAttribute(SDL_GL_CONTEXT_PROFILE_MASK, SDL_GL_CONTEXT_PROFILE_ES) != 0)
+#endif
     {
         fatalError("Failed to set OpenGL context: {}", SDL_GetError());
         return false;
     }
 
-    if (SDL_GL_SetAttribute(SDL_GL_CONTEXT_MAJOR_VERSION, 3) != 0
-        || SDL_GL_SetAttribute(SDL_GL_CONTEXT_MINOR_VERSION, 0) != 0)
+#ifdef USE_SDL3
+    if (!SDL_GL_SetAttribute(SDL_GL_CONTEXT_MAJOR_VERSION, 3) ||
+        !SDL_GL_SetAttribute(SDL_GL_CONTEXT_MINOR_VERSION, 0))
+#else
+    if (SDL_GL_SetAttribute(SDL_GL_CONTEXT_MAJOR_VERSION, 3) != 0 ||
+        SDL_GL_SetAttribute(SDL_GL_CONTEXT_MINOR_VERSION, 0) != 0)
+#endif
     {
         fatalError("Failed to set context version: {}", SDL_GetError());
         return false;
     }
 #else
+#ifdef USE_SDL3
+    if (!SDL_GL_SetAttribute(SDL_GL_CONTEXT_PROFILE_MASK, SDL_GL_CONTEXT_PROFILE_CORE))
+#else
     if (SDL_GL_SetAttribute(SDL_GL_CONTEXT_PROFILE_MASK, SDL_GL_CONTEXT_PROFILE_CORE) != 0)
+#endif
     {
         fatalError("Failed to set OpenGL context: {}", SDL_GetError());
         return false;
     }
 
-    if (SDL_GL_SetAttribute(SDL_GL_CONTEXT_MAJOR_VERSION, 3) != 0
-        || SDL_GL_SetAttribute(SDL_GL_CONTEXT_MINOR_VERSION, 3) != 0)
+#ifdef USE_SDL3
+    if (!SDL_GL_SetAttribute(SDL_GL_CONTEXT_MAJOR_VERSION, 3) ||
+        !SDL_GL_SetAttribute(SDL_GL_CONTEXT_MINOR_VERSION, 3))
+#else
+    if (SDL_GL_SetAttribute(SDL_GL_CONTEXT_MAJOR_VERSION, 3) != 0 ||
+        SDL_GL_SetAttribute(SDL_GL_CONTEXT_MINOR_VERSION, 3) != 0)
+#endif
     {
         fatalError("Failed to set context version: {}", SDL_GetError());
         return false;
@@ -108,8 +142,13 @@ Environment::setGLAttributes(int aaSamples) const
 #endif
 
     if (aaSamples > 1 &&
+#ifdef USE_SDL3
+        (!SDL_GL_SetAttribute(SDL_GL_MULTISAMPLEBUFFERS, 1) ||
+         !SDL_GL_SetAttribute(SDL_GL_MULTISAMPLESAMPLES, aaSamples)))
+#else
         (SDL_GL_SetAttribute(SDL_GL_MULTISAMPLEBUFFERS, 1) != 0 ||
          SDL_GL_SetAttribute(SDL_GL_MULTISAMPLESAMPLES, aaSamples) != 0))
+#endif
     {
         fmt::print("Could not set multisample anti-aliasing\n");
     }
@@ -122,6 +161,22 @@ Environment::createAppWindow(const Settings& settings,
                              std::unique_ptr<CelestiaCore>&& celestiaCore,
                              std::unique_ptr<Alerter>&& alerter)
 {
+#ifdef USE_SDL3
+    SDL_PropertiesID props = SDL_CreateProperties();
+    SDL_SetStringProperty(props, SDL_PROP_WINDOW_CREATE_TITLE_STRING, "Celestia");
+    SDL_SetNumberProperty(props, SDL_PROP_WINDOW_CREATE_X_NUMBER, settings.positionX);
+    SDL_SetNumberProperty(props, SDL_PROP_WINDOW_CREATE_Y_NUMBER, settings.positionY);
+    SDL_SetNumberProperty(props, SDL_PROP_WINDOW_CREATE_WIDTH_NUMBER, settings.width);
+    SDL_SetNumberProperty(props, SDL_PROP_WINDOW_CREATE_HEIGHT_NUMBER, settings.height);
+    SDL_SetBooleanProperty(props, SDL_PROP_WINDOW_CREATE_OPENGL_BOOLEAN, true);
+    SDL_SetBooleanProperty(props, SDL_PROP_WINDOW_CREATE_RESIZABLE_BOOLEAN, true);
+    SDL_SetBooleanProperty(props, SDL_PROP_WINDOW_CREATE_HIGH_PIXEL_DENSITY_BOOLEAN, true);
+    if (settings.isFullscreen)
+        SDL_SetBooleanProperty(props, SDL_PROP_WINDOW_CREATE_FULLSCREEN_BOOLEAN, true);
+
+    UniqueWindow window{ SDL_CreateWindowWithProperties(props) };
+    SDL_DestroyProperties(props);
+#else
     Uint32 flags = SDL_WINDOW_OPENGL | SDL_WINDOW_SHOWN | SDL_WINDOW_RESIZABLE | SDL_WINDOW_ALLOW_HIGHDPI;
     if (settings.isFullscreen)
         flags |= SDL_WINDOW_FULLSCREEN_DESKTOP;
@@ -130,12 +185,12 @@ Environment::createAppWindow(const Settings& settings,
                                           settings.positionX, settings.positionY,
                                           settings.width, settings.height,
                                           flags) };
+#endif
     if (!window)
     {
         fatalError("Could not create Window: {}", SDL_GetError());
         return nullptr;
     }
-
     UniqueGLContext context{ SDL_GL_CreateContext(window.get()) };
     if (context.get() == nullptr)
     {
@@ -144,7 +199,11 @@ Environment::createAppWindow(const Settings& settings,
     }
 
     // First try to enable adaptive sync and then vsync
+#ifdef USE_SDL3
+    if (!SDL_GL_SetSwapInterval(-1))
+#else
     if (SDL_GL_SetSwapInterval(-1) == -1)
+#endif
         SDL_GL_SetSwapInterval(1);
 
     gl::init();
