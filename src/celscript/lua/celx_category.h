@@ -12,10 +12,10 @@
 #include "celx_internal.h"
 #include <celengine/category.h>
 
-
-inline int celxClassId(UserCategoryId)
+template<>
+struct CelxClassId<UserCategoryId>
 {
-    return Celx_Category;
-}
+    static constexpr int value = Celx_Category;
+};
 
 void CreateCategoryMetaTable(lua_State *);

@@ -1,4 +1,4 @@
-// truetypefont.h
+// texturefont.h
 //
 // Copyright (C) 2019-2022, Celestia Development Team
 //
@@ -10,32 +10,34 @@
 #pragma once
 
 #include <memory>
-#include <optional>
 #include <filesystem>
 #include <string_view>
 
 #include <Eigen/Core>
 
-
 class Renderer;
-class TextureFont;
 
-std::shared_ptr<TextureFont>
-LoadTextureFont(const Renderer*, const std::filesystem::path&, std::optional<int> index = std::nullopt, std::optional<int> size = std::nullopt);
+namespace celestia::ttf
+{
+
+class FontCache;
 
 struct TextureFontPrivate;
 class TextureFont
 {
-public:
-    constexpr static int kDefaultSize = 12;
+private:
+    struct CreateToken { explicit CreateToken() = default; };
 
-    TextureFont(const Renderer *);
-    TextureFont() = delete;
+public:
+    static constexpr float kDefaultSize = 12.0f;
+
+    explicit TextureFont(CreateToken, const std::shared_ptr<FontCache>&);
     ~TextureFont();
-    TextureFont(const TextureFont &) = delete;
-    TextureFont(TextureFont &&)      = default;
-    TextureFont &operator=(const TextureFont &) = delete;
-    TextureFont &operator=(TextureFont &&) = default;
+
+    static std::shared_ptr<TextureFont> load(const std::shared_ptr<FontCache>& fontCache,
+                                             const std::filesystem::path& path,
+                                             unsigned int index,
+                                             float baseSize);
 
     void setMVPMatrices(const Eigen::Matrix4f &p,
                         const Eigen::Matrix4f &m = Eigen::Matrix4f::Identity());
@@ -46,9 +48,7 @@ public:
     int getHeight() const;
 
     int  getMaxAscent() const;
-    void setMaxAscent(int);
     int  getMaxDescent() const;
-    void setMaxDescent(int);
 
     void bind();
     void unbind();
@@ -56,8 +56,8 @@ public:
     bool update();
 
 private:
-    std::unique_ptr<TextureFontPrivate> impl;
-
-    friend std::shared_ptr<TextureFont>
-    LoadTextureFont(const Renderer*, const std::filesystem::path&, std::optional<int>, std::optional<int>);
+    std::unique_ptr<TextureFontPrivate> m_impl;
+    std::shared_ptr<FontCache> m_cache;
 };
+
+} // end namespace celestia::ttf

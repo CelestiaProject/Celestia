@@ -13,13 +13,14 @@
 #include <cassert>
 
 #include <celmath/geomutil.h>
-#include <celttf/truetypefont.h>
+#include <celttf/texturefont.h>
 #include <celutil/color.h>
 #include "glsupport.h"
 #include "render.h"
 #include "shadermanager.h"
 
 namespace math = celestia::math;
+namespace ttf = celestia::ttf;
 
 namespace
 {
@@ -116,7 +117,7 @@ void Console::setScale(int w, int h)
 }
 
 
-void Console::setFont(const std::shared_ptr<TextureFont>& f)
+void Console::setFont(const std::shared_ptr<ttf::TextureFont>& f)
 {
     if (f != font)
     {

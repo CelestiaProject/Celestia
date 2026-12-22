@@ -25,6 +25,10 @@ class Renderer;
 namespace celestia
 {
 class Rect;
+namespace ttf
+{
+class TextureFont;
+}
 }
 
 class Overlay
@@ -38,7 +42,7 @@ class Overlay
     void end();
 
     void setWindowSize(int, int);
-    void setFont(const std::shared_ptr<TextureFont>&);
+    void setFont(const std::shared_ptr<celestia::ttf::TextureFont>&);
     void setTextAlignment(celestia::engine::TextLayout::HorizontalAlignment halign);
 
     void setColor(float r, float g, float b, float a);

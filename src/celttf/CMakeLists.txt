@@ -1,6 +1,8 @@
 set(CELTTF_SOURCES
-  truetypefont.cpp
-  truetypefont.h
+  fontcache.cpp
+  fontcache.h
+  texturefont.cpp
+  texturefont.h
 )
 
 add_library(celttf OBJECT ${CELTTF_SOURCES})

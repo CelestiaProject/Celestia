@@ -29,7 +29,7 @@
 #include <celestia/textinput.h>
 #include <celestia/textprintposition.h>
 #include <celestia/windowmetrics.h>
-#include <celttf/truetypefont.h>
+#include <celttf/texturefont.h>
 #include <celutil/color.h>
 #include <celutil/dateformatter.h>
 #include <celutil/flag.h>
@@ -69,11 +69,11 @@ class HudFonts
 public:
     HudFonts() = default;
 
-    void setFont(const std::shared_ptr<TextureFont>&);
-    void setTitleFont(const std::shared_ptr<TextureFont>&);
+    void setFont(const std::shared_ptr<ttf::TextureFont>&);
+    void setTitleFont(const std::shared_ptr<ttf::TextureFont>&);
 
-    inline const std::shared_ptr<TextureFont>& font() const noexcept { return m_font; }
-    inline const std::shared_ptr<TextureFont>& titleFont() const noexcept { return m_titleFont; }
+    inline const std::shared_ptr<ttf::TextureFont>& font() const noexcept { return m_font; }
+    inline const std::shared_ptr<ttf::TextureFont>& titleFont() const noexcept { return m_titleFont; }
     inline int fontHeight() const noexcept { return m_fontHeight; }
     inline int titleFontHeight() const noexcept { return m_titleFontHeight; }
     inline int emWidth() const noexcept { return m_emWidth; }
@@ -81,8 +81,8 @@ public:
     void update();
 
 private:
-    std::shared_ptr<TextureFont> m_font;
-    std::shared_ptr<TextureFont> m_titleFont;
+    std::shared_ptr<ttf::TextureFont> m_font;
+    std::shared_ptr<ttf::TextureFont> m_titleFont;
     int m_fontHeight{ 0 };
     int m_titleFontHeight{ 0 };
     int m_emWidth{ 0 };
@@ -139,10 +139,10 @@ public:
     void setTextAlignment(LayoutDirection);
 
     int getTextWidth(std::string_view) const;
-    const std::shared_ptr<TextureFont>& font() const;
-    void font(const std::shared_ptr<TextureFont>&);
-    const std::shared_ptr<TextureFont>& titleFont() const;
-    void titleFont(const std::shared_ptr<TextureFont>&);
+    const std::shared_ptr<ttf::TextureFont>& font() const;
+    void font(const std::shared_ptr<ttf::TextureFont>&);
+    const std::shared_ptr<ttf::TextureFont>& titleFont() const;
+    void titleFont(const std::shared_ptr<ttf::TextureFont>&);
     std::tuple<int, int> titleMetrics() const;
     void updateFonts();
 

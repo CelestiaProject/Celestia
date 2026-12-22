@@ -11,13 +11,16 @@
 
 #pragma once
 
+#include "celx_internal.h"
+
 struct lua_State;
 class Selection;
 
-int inline celxClassId(const Selection)
+template<>
+struct CelxClassId<Selection>
 {
-    return Celx_Object;
-}
+    static constexpr int value = Celx_Object;
+};
 
 extern void CreateObjectMetaTable(lua_State* l);
 extern void ExtendObjectMetaTable(lua_State* l);

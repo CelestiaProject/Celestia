@@ -21,6 +21,7 @@ using namespace std;
 using namespace Eigen;
 using namespace celestia::engine;
 namespace math = celestia::math;
+namespace ttf = celestia::ttf;
 
 Overlay::Overlay(Renderer& r) :
     layout(make_unique<TextLayout>(r.getScreenDpi())),
@@ -54,7 +55,7 @@ void Overlay::setWindowSize(int w, int h)
     windowHeight = h;
 }
 
-void Overlay::setFont(const std::shared_ptr<TextureFont>& f)
+void Overlay::setFont(const std::shared_ptr<ttf::TextureFont>& f)
 {
     layout->setFont(f);
 }

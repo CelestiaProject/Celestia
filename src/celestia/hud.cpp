@@ -725,7 +725,7 @@ getBodySelectionNames(const Body& body)
 } // end unnamed namespace
 
 void
-HudFonts::setFont(const std::shared_ptr<TextureFont>& f)
+HudFonts::setFont(const std::shared_ptr<ttf::TextureFont>& f)
 {
     m_font = f;
     m_fontHeight = f->getHeight();
@@ -733,7 +733,7 @@ HudFonts::setFont(const std::shared_ptr<TextureFont>& f)
 }
 
 void
-HudFonts::setTitleFont(const std::shared_ptr<TextureFont>& f)
+HudFonts::setTitleFont(const std::shared_ptr<ttf::TextureFont>& f)
 {
     m_titleFont = f;
     m_titleFontHeight = f->getHeight();
@@ -838,27 +838,27 @@ Hud::getTextWidth(std::string_view text) const
     return engine::TextLayout::getTextWidth(text, m_hudFonts.titleFont().get());
 }
 
-const std::shared_ptr<TextureFont>&
+const std::shared_ptr<ttf::TextureFont>&
 Hud::font() const
 {
     return m_hudFonts.font();
 }
 
 void
-Hud::font(const std::shared_ptr<TextureFont>& f)
+Hud::font(const std::shared_ptr<ttf::TextureFont>& f)
 {
     m_hudFonts.setFont(f);
     m_dateStrWidth = 0;
 }
 
-const std::shared_ptr<TextureFont>&
+const std::shared_ptr<ttf::TextureFont>&
 Hud::titleFont() const
 {
     return m_hudFonts.titleFont();
 }
 
 void
-Hud::titleFont(const std::shared_ptr<TextureFont>& f)
+Hud::titleFont(const std::shared_ptr<ttf::TextureFont>& f)
 {
     m_hudFonts.setTitleFont(f);
 }

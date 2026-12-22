@@ -21,7 +21,7 @@ TextLayout::TextLayout(int screenDpi, HorizontalAlignment halign) : screenDpi(st
 {
 }
 
-void TextLayout::setFont(const std::shared_ptr<TextureFont> &value)
+void TextLayout::setFont(const std::shared_ptr<ttf::TextureFont> &value)
 {
     if (font != value)
     {
@@ -199,7 +199,7 @@ int TextLayout::getLineHeight() const
     return (font == nullptr) ? 0 : font->getHeight();
 }
 
-int TextLayout::getTextWidth(std::string_view text, const TextureFont *font)
+int TextLayout::getTextWidth(std::string_view text, const ttf::TextureFont *font)
 {
     std::vector<std::u16string> lines;
     if (font == nullptr || !processString(text, lines))

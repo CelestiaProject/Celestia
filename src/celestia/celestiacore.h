@@ -64,6 +64,11 @@ class ResourceSystem;
 class TexturePaths;
 }
 
+namespace ttf
+{
+class TextureFont;
+}
+
 class TextPrintPosition;
 class ViewManager;
 #ifdef USE_MINIAUDIO
@@ -355,9 +360,9 @@ public:
     void setContextMenuHandler(ContextMenuHandler*);
     ContextMenuHandler* getContextMenuHandler() const;
 
-    bool setHudFont(const std::filesystem::path& fontPath, int collectionIndex, int fontSize);
-    bool setHudTitleFont(const std::filesystem::path& fontPath, int collectionIndex, int fontSize);
-    bool setRendererFont(const std::filesystem::path& fontPath, int collectionIndex, int fontSize, Renderer::FontStyle fontStyle);
+    bool setHudFont(const std::filesystem::path& fontPath, unsigned int collectionIndex, float fontSize);
+    bool setHudTitleFont(const std::filesystem::path& fontPath, unsigned int collectionIndex, float fontSize);
+    bool setRendererFont(const std::filesystem::path& fontPath, unsigned int collectionIndex, float fontSize, Renderer::FontStyle fontStyle);
 
     void toggleReferenceMark(const std::string& refMark, Selection sel = Selection());
     bool referenceMarkEnabled(const std::string& refMark, Selection sel = Selection()) const;
@@ -564,8 +569,8 @@ private:
 #ifdef CELX
     friend celestia::View* getViewByObserver(const CelestiaCore*, const Observer*);
     friend void getObservers(const CelestiaCore*, std::vector<Observer*>&);
-    friend std::shared_ptr<TextureFont> getFont(CelestiaCore*);
-    friend std::shared_ptr<TextureFont> getTitleFont(CelestiaCore*);
+    friend std::shared_ptr<celestia::ttf::TextureFont> getFont(const CelestiaCore*);
+    friend std::shared_ptr<celestia::ttf::TextureFont> getTitleFont(const CelestiaCore*);
 #endif
 };
 
