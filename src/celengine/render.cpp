@@ -702,15 +702,15 @@ void Renderer::setAmbientLightLevel(float level)
 }
 
 
-float Renderer::getTintSaturation() const
+bool Renderer::getTintStarColor() const
 {
-    return tintSaturation;
+    return tintStarColor;
 }
 
 
-void Renderer::setTintSaturation(float level)
+void Renderer::setTintStarColor(bool value)
 {
-    tintSaturation = level;
+    tintStarColor = value;
     markSettingsChanged();
 }
 
@@ -1265,7 +1265,7 @@ setupLightSources(const vector<const Star*>& nearStars,
                   const UniversalCoord& observerPos,
                   double t,
                   vector<LightSource>& lightSources,
-                  float tintSaturation,
+                  bool tintStarColor,
                   const ColorTemperatureTable* starColors)
 {
     // Fade out the illumination from cool objects. Objects at the Draper
@@ -1304,7 +1304,7 @@ setupLightSources(const vector<const Star*>& nearStars,
                 // illumination.
                 ls.luminosity *= fadeFactor;
 
-                ls.color = starColors->lookupTintColor(temp, tintSaturation, fadeFactor);
+                ls.color = starColors->lookupTintColor(temp, tintStarColor, fadeFactor);
             }
 
             lightSources.push_back(ls);
@@ -6020,7 +6020,7 @@ Renderer::buildNearSystemsLists(const Universe &universe,
                           observerPos,
                           now,
                           lightSourceList,
-                          tintSaturation,
+                          tintStarColor,
                           &starColors);
 
     // Traverse the frame trees of each nearby solar system and

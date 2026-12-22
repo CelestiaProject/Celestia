@@ -46,12 +46,9 @@ class ColorTemperatureTable
         return colors[static_cast<std::size_t>(colorTableIndex)];
     }
 
-    Color lookupTintColor(float temp, float saturation, float fadeFactor) const
+    Color lookupTintColor(float temp, bool tintStarColor, float fadeFactor) const
     {
-        Eigen::Vector3f color = celestia::math::mix(Eigen::Vector3f::Ones(),
-                                                    lookupColor(temp).toVector3(),
-                                                    saturation) * fadeFactor;
-        return Color(color);
+        return (tintStarColor ? lookupColor(temp) : Color::White) * fadeFactor;
     }
 
     ColorTableType type() const
