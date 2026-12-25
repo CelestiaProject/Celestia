@@ -3,6 +3,7 @@ set(UNIT_TEST_SOURCES
   astro_test.cpp
   category_test.cpp
   constellation_test.cpp
+  customorbit_test.cpp
   date_test.cpp
   depthpartition_test.cpp
   dsooctree_test.cpp
