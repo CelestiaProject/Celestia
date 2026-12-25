@@ -1537,6 +1537,12 @@ public:
 
 constexpr double JupAscendingNode = math::degToRad(22.203);
 
+// Longitudes in the theory of the Galilean satellites are referred to the
+// equinox of B1950.0. Celestia uses the fixed J2000.0 frame, so the precession
+// is a constant and must not be evaluated at the current date.
+constexpr double T_B1950toJ2000 = (astro::J2000 - 2433282.423) / 36525.0;
+constexpr double GalileanPrecession = math::degToRad((1.3966626 + 3.088e-4 * T_B1950toJ2000) * T_B1950toJ2000);
+
 class IoOrbit : public CachingOrbit
 {
 public:
@@ -1551,7 +1557,6 @@ public:
         double w1, w2, w3, w4;
         double gamma, phi, psi, G, Gp;
         double sigma, L, B, R;
-        double T, P;
 
         // Epoch for Galilean satellites is 1976.0 Aug 10
         t = jd - 2443000.5;
@@ -1592,9 +1597,7 @@ public:
           - 6.6e-6*std::cos(l1 + p3 - 2*LPEJ - 2*G);
         R = 5.90569 * JupiterRadius * (1 + R);
 
-        T = (jd - 2433282.423) / 36525.0;
-        P = 1.3966626*T + 3.088e-4*T*T;
-        L += math::degToRad(P);
+        L += GalileanPrecession;
 
         L += JupAscendingNode;
 
@@ -1630,7 +1633,6 @@ public:
         double w1, w2, w3, w4;
         double gamma, phi, psi, G, Gp;
         double sigma, L, B, R;
-        double T, P;
 
         // Epoch for Galilean satellites is 1976 Aug 10
         t = jd - 2443000.5;
@@ -1682,9 +1684,7 @@ public:
           - 9.1e-6*std::cos(2*(l1 - l3));
         R = 9.39657 * JupiterRadius * (1 + R);
 
-        T = (jd - 2433282.423) / 36525.0;
-        P = 1.3966626*T + 3.088e-4*T*T;
-        L += math::degToRad(P);
+        L += GalileanPrecession;
 
         L += JupAscendingNode;
 
@@ -1720,7 +1720,6 @@ public:
         double w1, w2, w3, w4;
         double gamma, phi, psi, G, Gp;
         double sigma, L, B, R;
-        double T, P;
 
         //Epoch for Galilean satellites is 1976 Aug 10
         t = jd - 2443000.5;
@@ -1775,9 +1774,7 @@ public:
           + 7.0e-6*std::cos(2*l2 - 3*l3 + p3) - 5.1e-6*std::cos(l3 + p3 - 2*LPEJ - 2*G);
         R = 14.98832 * JupiterRadius * (1 + R);
 
-        T = (jd - 2433282.423) / 36525.0;
-        P = 1.3966626*T + 3.088e-4*T*T;
-        L += math::degToRad(P);
+        L += GalileanPrecession;
 
         L += JupAscendingNode;
 
@@ -1813,7 +1810,6 @@ public:
         double w1, w2, w3, w4;
         double gamma, phi, psi, G, Gp;
         double sigma, L, B, R;
-        double T, P;
 
         //Epoch for Galilean satellites is 1976 Aug 10
         t = jd - 2443000.5;
@@ -1913,9 +1909,7 @@ public:
 
         R = 26.36273 * JupiterRadius * (1 + R);
 
-        T = (jd - 2433282.423) / 36525.0;
-        P = 1.3966626*T + 3.088e-4*T*T;
-        L += math::degToRad(P);
+        L += GalileanPrecession;
 
         L += JupAscendingNode;
 
