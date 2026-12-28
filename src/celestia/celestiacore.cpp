@@ -189,6 +189,12 @@ float ComputeRotationCoarseness(const Simulation& sim)
     return coarseness;
 }
 
+float ComputeOrbitDragCoarseness(const Simulation& sim)
+{
+    const float zoom = sim.getActiveObserver()->getZoom();
+    return ComputeRotationCoarseness(sim) / std::max(1.0f, zoom);
+}
+
 } // anonymous namespace
 
 CelestiaCore::CelestiaCore() :
@@ -697,8 +703,7 @@ void CelestiaCore::mouseMove(float dx, float dy, int modifiers)
 
                 if (!dragStartFromSurface.value())
                 {
-                    // Adjust the rotation rate based on the distance from the reference object.
-                    float coarseness = ComputeRotationCoarseness(*sim);
+                    float coarseness = ComputeOrbitDragCoarseness(*sim);
 
                     Quaternionf q = math::XRotation(dy / static_cast<float>(metrics.height) * coarseness) *
                                     math::YRotation(dx / static_cast<float>(metrics.width) * coarseness);
@@ -720,9 +725,7 @@ void CelestiaCore::mouseMove(float dx, float dy, int modifiers)
             }
             else
             {
-                // If right dragging to rotate, adjust the rotation rate
-                // based on the distance from the reference object.
-                coarseness = ComputeRotationCoarseness(*sim);
+                coarseness = ComputeOrbitDragCoarseness(*sim);
             }
 
             Quaternionf q = math::XRotation(dy / static_cast<float>(metrics.height) * coarseness) *
