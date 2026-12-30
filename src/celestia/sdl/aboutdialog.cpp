@@ -29,7 +29,12 @@
 #include <imgui.h>
 #include <jpeglib.h>
 #include <png.h>
+
+#if USE_SDL3
+#include <SDL3/SDL_version.h>
+#else
 #include <SDL_version.h>
+#endif
 
 #ifdef CELX
 #include <lua.hpp>
@@ -89,9 +94,17 @@ getFreeTypeVersion()
 std::string
 getSDLVersion()
 {
+#ifdef USE_SDL3
+    int version = SDL_GetVersion();
+    return fmt::format("{}.{}.{}",
+                       SDL_VERSIONNUM_MAJOR(version),
+                       SDL_VERSIONNUM_MINOR(version),
+                       SDL_VERSIONNUM_MICRO(version));
+#else
     SDL_version version;
     SDL_GetVersion(&version);
     return fmt::format("{}.{}.{}", version.major, version.minor, version.patch);
+#endif
 }
 
 #ifdef CELX
