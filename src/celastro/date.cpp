@@ -467,7 +467,7 @@ parseDate(std::string_view s, Date& date)
     if (auto pos = s.find_first_not_of(Whitespace); pos == std::string_view::npos)
         return false;
     else
-        s = s.substr(pos, s.find_last_not_of(Whitespace) + 1);
+        s = s.substr(pos, s.find_last_not_of(Whitespace) - pos + 1);
 
     DateValues values;
     if (!values.parseISO(s) && !values.parseLegacy(s))
