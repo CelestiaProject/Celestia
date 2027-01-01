@@ -288,11 +288,8 @@ PreferencesDialog::PreferencesDialog(QWidget* parent, CelestiaCore* core) :
     ui.ambientLightSlider->setValue(ambient);
     ui.ambientLightSpinBox->setValue(ambient);
 
-    auto tint = static_cast<int>(renderer->getTintSaturation() * 100.0f);
-    ui.tintSaturationSlider->setValue(tint);
-    ui.tintSaturationSlider->setEnabled(colors != ColorTableType::Enhanced);
-    ui.tintSaturationSpinBox->setValue(tint);
-    ui.tintSaturationSpinBox->setEnabled(colors != ColorTableType::Enhanced);
+    ui.tintStarColorCheck->setChecked(renderer->getTintStarColor());
+    ui.tintStarColorCheck->setEnabled(colors != ColorTableType::Enhanced);
 
     switch (renderer->getStarStyle())
     {
@@ -934,26 +931,12 @@ PreferencesDialog::on_ambientLightSpinBox_valueChanged(int value)
     ui.ambientLightSlider->blockSignals(savedBlockState);
 }
 
-// Tint saturation
+// Tint star color
 
 void
-PreferencesDialog::on_tintSaturationSlider_valueChanged(int value)
+PreferencesDialog::on_tintStarColorCheck_stateChanged(int state) const
 {
-    float tintSaturation = static_cast<float>(value) / 100.0f;
-    appCore->getRenderer()->setTintSaturation(tintSaturation);
-    auto savedBlockState = ui.tintSaturationSpinBox->blockSignals(true);
-    ui.tintSaturationSpinBox->setValue(value);
-    ui.tintSaturationSpinBox->blockSignals(savedBlockState);
-}
-
-void
-PreferencesDialog::on_tintSaturationSpinBox_valueChanged(int value)
-{
-    float tintSaturation = static_cast<float>(value) / 100.0f;
-    appCore->getRenderer()->setTintSaturation(tintSaturation);
-    auto savedBlockState = ui.tintSaturationSlider->blockSignals(true);
-    ui.tintSaturationSlider->setValue(value);
-    ui.tintSaturationSlider->blockSignals(savedBlockState);
+    appCore->getRenderer()->setTintStarColor(state == Qt::Checked);
 }
 
 // Star style
