@@ -80,17 +80,23 @@ main(int argc, char **argv)
     celestiaCore->setAlerter(alerter.get());
     celestiaCore->setCursorHandler(environment.get());
 
-    if (!celestiaCore->initSimulation())
-        return EXIT_FAILURE;
-
-    if (!environment->setGLAttributes(celestiaCore->getConfig()->renderDetails.output.presentAaSamples))
-        return EXIT_FAILURE;
-
+    // celestia.cfg and the paths inside it are relative to the data directory,
+    // so change to it before initializing the simulation.
     std::filesystem::path dataDir = getDataDir();
 
     std::error_code ec;
     std::filesystem::current_path(dataDir, ec);
     if (ec)
+    {
+        alerter->fatalError(_("Celestia is unable to run because the data directory was not "
+                              "found, probably due to improper installation."));
+        return EXIT_FAILURE;
+    }
+
+    if (!celestiaCore->initSimulation())
+        return EXIT_FAILURE;
+
+    if (!environment->setGLAttributes(celestiaCore->getConfig()->renderDetails.output.presentAaSamples))
         return EXIT_FAILURE;
 
     auto window = environment->createAppWindow(settings, std::move(celestiaCore), std::move(alerter));
